@@ -110,13 +110,13 @@ final class FirstVersionUITests: XCTestCase {
         shoot("\(font) 4 countdown")
         XCTAssertTrue(text("Tap anywhere to stop the sound").waitForExistence(timeout: 10))
         shoot("\(font) 5 playing")
-        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 20))
         shoot("\(font) 6 checked")
         tap("Continue")
 
         for next in ["Next: Spot 2", "Next: Spot 3", "See the results"] {
             tap("Start")
-            XCTAssertTrue(app.buttons[next].waitForExistence(timeout: 20), next)
+            XCTAssertTrue(app.buttons[next].waitForExistence(timeout: 30), next)
             if next == "See the results" { shoot("\(font) 7 score") }
             tap(next)
         }

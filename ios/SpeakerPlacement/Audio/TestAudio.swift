@@ -56,7 +56,8 @@ protocol TestAudio {
             stage(.listening)
             try await Task.sleep(for: .seconds(1))
             stage(.playing)
-            try await Task.sleep(for: .seconds(3))
+            // As long as the real hiss: a slow test machine needs seconds to tap and stop it.
+            try await Task.sleep(for: .seconds(8))
             if request.louderLater > 0 { return .demo(bass: 0) }
             turn += 1
             return .demo(bass: [8, -4, 12][turn % 3], change: turn == 2 ? 2 : 0.1)
