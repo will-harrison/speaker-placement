@@ -171,6 +171,8 @@ struct MeasureView: View {
             Text(
                 "After you press Start, the app waits that long, then plays a soft hiss for about \(settings.comfortable ? 9 : 7) seconds."
             )
+            // Not beside Start: at the largest text sizes the two would fill half the screen.
+            if checking { Button("Skip the sound check") { checking = false }.frame(minHeight: 44) }
         }
     }
 
@@ -194,7 +196,6 @@ struct MeasureView: View {
             case .ready:
                 BigButton(title: "Start") { start() }.disabled(route.speaker == nil).opacity(
                     route.speaker == nil ? 0.5 : 1)
-                if checking { Button("Skip the sound check") { checking = false }.frame(minHeight: 44) }
             case .waiting, .listening, .playing:
                 BigButton(title: "Stop", color: Theme.stop) { stop() }
             case .checked:

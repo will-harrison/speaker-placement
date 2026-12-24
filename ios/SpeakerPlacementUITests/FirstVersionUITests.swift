@@ -156,12 +156,12 @@ final class FirstVersionUITests: XCTestCase {
         measure.tap()
         XCTAssertTrue(app.staticTexts["Sound check"].waitForExistence(timeout: 5))
         shoot("Largest 2 sound check")
-        for element in [
-            app.staticTexts["Sound check"], text("Step 1 of 4"), app.buttons["Start"],
-            app.buttons["Skip the sound check"],
-        ] {
-            XCTAssertTrue(element.isHittable && showsItsEnd(element), element.label)
+        let skip = app.buttons["Skip the sound check"]
+        for element in [app.staticTexts["Sound check"], text("Step 1 of 4"), app.buttons["Start"], skip] {
+            if element == skip { scroll(to: skip) }
+            XCTAssertTrue(element.isHittable && showsItsEnd(element), "\(element.label) \(element.frame)")
         }
+        shoot("Largest 3 skip")
     }
 
     /// SPEC.md section 3: one tap anywhere stops it, and nothing is kept.
