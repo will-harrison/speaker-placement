@@ -1,0 +1,16 @@
+# Build notes
+
+What each TestFlight build changes, for testers. The next upload sends the top section to
+TestFlight's "What to Test", with "What to try" from the [tester guide](TESTER_GUIDE.md).
+Keep it to plain text and "- " lists. The full history is in the [change log](CHANGELOG.md).
+
+## Next build
+
+The first test build. It needs iOS or iPadOS 18 or later.
+- Find the best spot in a room for one speaker: play a soft hiss from each spot and let the phone listen from your seat.
+- Six spots to start with, or three for a quick answer. Add, remove and name them as you like.
+- Pick the sound you like: bass heavy, balanced or voices.
+- It suggests places between your spots, and other ways to turn the speaker.
+- Comfortable mode is on from the start: quieter, with a slow fade and 30 seconds to leave the room.
+- A USB microphone and its calibration file work too.
+- The OpenDyslexic font is a switch on the first screen.

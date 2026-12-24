@@ -1,0 +1,169 @@
+name: iOS
+
+# Everything that can run on Linux does. Mac time is short once this repo is private, so a
+# Mac is used once per finished pull request and once per upload, and never on a draft.
+on:
+  push:
+    branches: [main]
+    paths: ["ios/**", "docs/SOUND_GUIDE.md", ".github/workflows/ios.yml"]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths: ["ios/**", "docs/SOUND_GUIDE.md", ".github/workflows/ios.yml"]
+  workflow_dispatch: # Uploads a build to TestFlight.
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  core:
+    name: Measuring and scoring (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Format check
+        run: swift format lint --strict -r ios
+      - name: Tests, with simulated rooms
+        working-directory: ios/Packages/PlacementCore
+        # Optimized, or the simulated rooms take many minutes.
+        run: swift test -c release -Xswiftc -enable-testing
+
+  app:
+    name: App (Mac)
+    needs: core
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select newest Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
+      - name: Generate Xcode project
+        working-directory: ios
+        run: brew install xcodegen && xcodegen generate
+      - name: Start a simulator while the app builds
+        run: |
+          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS-26' in k for x in v if x['name'].startswith('iPhone')))")
+          echo "SIM=$SIM" >> "$GITHUB_ENV"
+          xcrun simctl boot "$SIM"
+      - name: Release build for a real device (unsigned, same as the TestFlight build)
+        working-directory: ios
+        run: |
+          xcodebuild build -project SpeakerPlacement.xcodeproj -scheme SpeakerPlacement -configuration Release \
+            -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Drive the app in a simulator
+        id: app-tests
+        working-directory: ios
+        shell: bash
+        run: |
+          xcodebuild test -project SpeakerPlacement.xcodeproj -scheme SpeakerPlacement \
+            -destination "id=$SIM" -resultBundlePath "$RUNNER_TEMP/tests.xcresult" CODE_SIGNING_ALLOWED=NO \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 420 |
+            grep --line-buffered -E "error:|Test Case|^ +t = .* (Tap|Swipe|Type|Open|Waiting|Added) |\*\* "
+      - name: Say what failed, and how long each test took
+        if: ${{ !cancelled() && steps.app-tests.outcome != 'skipped' }}
+        run: xcrun xcresulttool get test-results tests --path "$RUNNER_TEMP/tests.xcresult" | grep -E '"(name|duration|result)"'
+      - name: Collect screenshots
+        if: ${{ !cancelled() && steps.app-tests.outcome != 'skipped' }}
+        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/tests.xcresult" --output-path "$RUNNER_TEMP/screenshots"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.app-tests.outcome != 'skipped' }}
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
+
+  apple-secrets:
+    # Uploads every push to main. Needs repo secrets: ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID,
+    # and the API key's .p8 text as ASC_KEY_P8 (or base64-encoded as ASC_KEY_P8_BASE64).
+    # Until those exist, the upload is skipped instead of failing.
+    name: Check Apple secrets
+    needs: core
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.secrets.outputs.ready }}
+    steps:
+      - id: secrets
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          missing=""
+          [ -n "$ASC_KEY_ID" ] || missing="$missing ASC_KEY_ID"
+          [ -n "$ASC_ISSUER_ID" ] || missing="$missing ASC_ISSUER_ID"
+          [ -n "$TEAM_ID" ] || missing="$missing APPLE_TEAM_ID"
+          [ -n "$ASC_KEY_P8$ASC_KEY_P8_BASE64" ] || missing="$missing ASC_KEY_P8"
+          if [ -n "$missing" ]; then
+            echo "::notice title=TestFlight upload skipped::Missing repo secrets:$missing. See README, 'Getting it on your iPhone or iPad'."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  testflight:
+    name: Upload to TestFlight
+    needs: apple-secrets
+    if: needs.apple-secrets.outputs.ready == 'true'
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select newest Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+      - name: Generate Xcode project
+        working-directory: ios
+        env:
+          DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: brew install xcodegen && xcodegen generate
+      - name: Archive and upload to TestFlight
+        working-directory: ios
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          if [ -n "$ASC_KEY_P8" ]; then
+            printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          else
+            echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$KEY"
+          fi
+          grep -q "BEGIN PRIVATE KEY" "$KEY" || { echo "::error::The API key secret isn't the text of the .p8 file (no BEGIN PRIVATE KEY line)."; exit 1; }
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $KEY -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
+          xcodebuild archive -project SpeakerPlacement.xcodeproj -scheme SpeakerPlacement -configuration Release \
+            -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/SpeakerPlacement.xcarchive" \
+            DEVELOPMENT_TEAM=$TEAM_ID CURRENT_PROJECT_VERSION=${{ github.run_number }} $AUTH
+          BUILT=$(/usr/libexec/PlistBuddy -c "Print :ApplicationProperties:CFBundleVersion" "$RUNNER_TEMP/SpeakerPlacement.xcarchive/Info.plist")
+          [ "$BUILT" = "${{ github.run_number }}" ] || { echo "::error::The archive's build number is $BUILT, not ${{ github.run_number }}. TestFlight needs a new build number on every upload."; exit 1; }
+          sed "s/TEAM_ID_PLACEHOLDER/$TEAM_ID/" ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/SpeakerPlacement.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" $AUTH
+
+  notes:
+    # Its own job, so a failure here shows in red but leaves the uploaded build alone,
+    # and "Re-run failed jobs" sends the notes again without a second upload.
+    name: Send the build notes to TestFlight
+    needs: testflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fill in "What to Test" from docs/
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: python3 .github/scripts/testflight_notes.py "$GITHUB_RUN_NUMBER"
