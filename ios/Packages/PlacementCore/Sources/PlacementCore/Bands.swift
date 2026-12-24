@@ -70,7 +70,9 @@ func interpolate(_ points: [(Double, Double)], at frequency: Double) -> Double {
 
 /// A measurement microphone's own errors, from the text file that comes with it.
 public struct Calibration: Codable, Equatable, Sendable {
-    public struct Unreadable: Error {}
+    public struct Unreadable: Error {
+        public init() {}
+    }
 
     let frequencies: [Double]
     let errors: [Double]

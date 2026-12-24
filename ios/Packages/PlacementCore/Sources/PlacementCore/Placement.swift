@@ -132,13 +132,15 @@ public struct Placement: Sendable {
                 }
             }
         }
+        // Coarser steps here: three spots make far more combinations.
+        let coarse = Array(stride(from: 10, through: 90, by: 10))
         best.total += 2
         for (i, from) in places.enumerated() {
             for toward in places[(i + 1)...] {
                 for third in places where third != from && third != toward {
-                    for share in shares {
+                    for share in coarse {
                         let pair = mix(scores[from], scores[toward], share)
-                        for last in shares {
+                        for last in coarse {
                             let three = mix(pair, scores[third], last)
                             if three.total > best.total {
                                 best = (

@@ -8,15 +8,17 @@ struct RoomView: View {
 
     var body: some View {
         if let room = model.room(id) {
+            // Worked out once: it compares every pair of spots.
+            let placement = room.placement
             List {
-                results(room)
-                angles(room)
+                results(room, placement)
+                angles(room, placement)
                 Section {
                     ForEach(room.spots) { spot in
                         NavigationLink {
                             SpotView(room: id, id: spot.id)
                         } label: {
-                            row(spot, room)
+                            row(spot, room, placement)
                         }
                     }
                     .onDelete { rows in
@@ -48,8 +50,8 @@ struct RoomView: View {
         }
     }
 
-    @ViewBuilder private func results(_ room: Room) -> some View {
-        let measured = room.measured, placement = room.placement
+    @ViewBuilder private func results(_ room: Room, _ placement: Placement) -> some View {
+        let measured = room.measured
         Section {
             if let best = placement.ranking.first, measured.count > 1 {
                 let second = measured[placement.ranking[1]]
@@ -88,8 +90,8 @@ struct RoomView: View {
         }
     }
 
-    @ViewBuilder private func angles(_ room: Room) -> some View {
-        let measured = room.measured, placement = room.placement
+    @ViewBuilder private func angles(_ room: Room, _ placement: Placement) -> some View {
+        let measured = room.measured
         if let best = placement.ranking.first, measured.count > 1 {
             let place = measured[best].angleOf ?? measured[best].id
             let untried = Facing.allCases.filter { angle in
@@ -119,12 +121,12 @@ struct RoomView: View {
         }
     }
 
-    private func row(_ spot: Spot, _ room: Room) -> some View {
+    private func row(_ spot: Spot, _ room: Room, _ placement: Placement) -> some View {
         HStack {
             Text(spot.title).frame(maxWidth: .infinity, alignment: .leading)
             if let index = room.measured.firstIndex(where: { $0.id == spot.id }) {
-                Text("\(Int(room.placement.scores[index].total.rounded()))").font(.number(.title3, bold: true))
-                    .accessibilityLabel("Score \(Int(room.placement.scores[index].total.rounded())) out of 100")
+                Text("\(Int(placement.scores[index].total.rounded()))").font(.number(.title3, bold: true))
+                    .accessibilityLabel("Score \(Int(placement.scores[index].total.rounded())) out of 100")
             } else {
                 Text("Not measured").font(.words(.footnote)).foregroundStyle(Theme.quiet)
             }
