@@ -1,3 +1,4 @@
+import Vision
 import XCTest
 
 /// Drives the app in the simulator with a pretend speaker (`-demo`) and keeps a picture of
@@ -24,11 +25,17 @@ final class FirstVersionUITests: XCTestCase {
         app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
     }
 
-    private func tap(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
-        let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
-        for _ in 0..<6 where !(button.waitForExistence(timeout: 2) && button.isHittable) {
+    /// Looks once when it's already there: each look takes seconds on the test machine.
+    private func scroll(to element: XCUIElement) {
+        for _ in 0..<6 {
+            if element.waitForExistence(timeout: 2), element.isHittable { return }
             app.swipeUp(velocity: .slow)
         }
+    }
+
+    private func tap(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
+        let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
+        scroll(to: button)
         guard button.isHittable else {
             continueAfterFailure = false
             return XCTFail(
@@ -42,7 +49,7 @@ final class FirstVersionUITests: XCTestCase {
         XCTAssertTrue(text("plays sound out loud").waitForExistence(timeout: 10))
         if dyslexic {
             let toggle = app.switches["Use the OpenDyslexic font"].firstMatch
-            for _ in 0..<6 where !(toggle.exists && toggle.isHittable) { app.swipeUp(velocity: .slow) }
+            scroll(to: toggle)
             toggle.switches.firstMatch.tap()
         }
         tap("I've read this")
@@ -59,12 +66,21 @@ final class FirstVersionUITests: XCTestCase {
         app.staticTexts["Living room"].firstMatch.tap()
     }
 
+    /// What can really be read in the picture of an element.
+    private func read(_ element: XCUIElement) -> String {
+        guard let picture = element.screenshot().image.cgImage else { return "" }
+        let request = VNRecognizeTextRequest()
+        try? VNImageRequestHandler(cgImage: picture).perform([request])
+        return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
+    }
+
     /// S6 and WCAG: nothing is cut off, in both fonts.
     private func checkNothingIsCutOff(_ screen: String) throws {
         var problems: [String] = []
         try app.performAccessibilityAudit(for: [.textClipped, .sufficientElementDescription]) { issue in
             problems.append(
-                "\(issue.compactDescription): \(issue.element?.label ?? "no element") \(issue.element?.frame ?? .zero)")
+                "\(issue.compactDescription): \(issue.element?.label ?? "no element") \(issue.element?.frame ?? .zero). Picture reads: \(issue.element.map(self.read) ?? "-"). \(issue.detailedDescription)"
+            )
             return true
         }
         XCTAssertEqual(problems, [], screen)
@@ -108,11 +124,9 @@ final class FirstVersionUITests: XCTestCase {
         app.swipeUp()
         shoot("\(font) 9 spots")
         app.swipeDown()
-        for _ in 0..<4
-        where !(app.staticTexts["Spot 2"].firstMatch.exists && app.staticTexts["Spot 2"].firstMatch.isHittable) {
-            app.swipeUp(velocity: .slow)
-        }
-        app.staticTexts["Spot 2"].firstMatch.tap()
+        let spot = app.staticTexts["Spot 2"].firstMatch
+        scroll(to: spot)
+        spot.tap()
         tap("Show the chart")
         shoot("\(font) 10 one spot")
         try checkNothingIsCutOff("one spot")
