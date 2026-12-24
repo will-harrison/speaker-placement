@@ -60,6 +60,9 @@ struct RoomView: View {
                 if placement.tooClose {
                     Text("It's too close to call with \(second.title). Two more spots would help.")
                 }
+                if let unsure = [measured[best], second].first(where: { $0.reading?.doubt != nil }) {
+                    Text("The measurement of \(unsure.title) is less certain. Measure it again to be sure.")
+                }
                 if let advice = placement.scores[best].eqAdvice { Text("On your EQ: \(advice)") }
                 if Set(measured.map(\.microphone)).count > 1 {
                     Text(

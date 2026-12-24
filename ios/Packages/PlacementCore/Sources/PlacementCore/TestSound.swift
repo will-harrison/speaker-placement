@@ -56,7 +56,12 @@ public struct TestSound: Sendable {
         guard recording[first..<end].allSatisfy({ abs($0) < 0.99 }) else { throw Problem.tooLoud }
 
         let room = bandPowers(recording[soundStart - Self.period..<soundStart])
-        let takes = (0..<Self.repeats).map { bandPowers(recording[(first + $0 * Self.period)...].prefix(Self.period)) }
+        var takes = (0..<Self.repeats).map { bandPowers(recording[(first + $0 * Self.period)...].prefix(Self.period)) }
+        // Speakers turn themselves up and down a little. Only the balance matters, so that is taken out first.
+        let changes = takes.map { take in
+            zip(take, takes[0]).map { 10 * log10(max($0, 1e-20) / max($1, 1e-20)) }.sorted()[Band.all.count / 2]
+        }
+        for (i, change) in changes.enumerated() { takes[i] = takes[i].map { $0 / pow(10, change / 10) } }
 
         var levels: [Double] = [], counted: [Bool] = [], spread: [Double] = []
         for (i, band) in Band.all.enumerated() {
@@ -66,15 +71,17 @@ public struct TestSound: Sendable {
             let sent = band.bins(sampleRate: sampleRate).reduce(0) { $0 + 1 / Double($1) }
             levels.append(10 * log10(max(sound, 1e-20) / sent) - (calibration?.error(at: band.center) ?? 0))
             counted.append(sound > 1e-20 && sound * pow(10, louderLater / 10) >= 10 * room[i])
-            if counted[i] { spread.append(10 * log10(heard[2] / heard[0])) }
+            spread.append(counted[i] ? 10 * log10(heard[2] / heard[0]) : 0)
         }
-        for group in Group.allCases {
+        let groups = try Group.allCases.map { group in
             let bands = Band.all.indices.filter { Band.all[$0].group == group }
-            guard bands.filter({ counted[$0] }).count * 2 >= bands.count else { throw Problem.tooQuiet }
+            let heard = bands.filter { counted[$0] }
+            guard heard.count * 2 >= bands.count else { throw Problem.tooQuiet }
+            return heard.reduce(0) { $0 + spread[$1] } / Double(heard.count)
         }
-        // `louderLater` lets noisier bands count, and those vary more by themselves.
-        guard louderLater > 0 || spread.reduce(0, +) / Double(spread.count) < 1.5 else { throw Problem.interrupted }
-        return Reading(levels: levels, counted: counted)
+        return Reading(
+            levels: levels, counted: counted,
+            steadiness: .init(loudness: changes.max()! - changes.min()!, groups: groups))
     }
 
     private func bandPowers(_ samples: ArraySlice<Float>) -> [Double] {
@@ -89,10 +96,40 @@ public struct Reading: Codable, Equatable, Sendable {
     public var levels: [Double]
     /// Whether the speaker was clearly louder than the room in that band.
     public var counted: [Bool]
+    public var steadiness: Steadiness?
 
-    public init(levels: [Double], counted: [Bool]) {
+    /// How much the three repeats of the hiss differed, in dB.
+    public struct Steadiness: Codable, Equatable, Sendable {
+        public var loudness: Double
+        /// With the change in loudness taken out. By `Group.rawValue`.
+        public var groups: [Double]
+
+        public init(loudness: Double, groups: [Double]) {
+            self.loudness = loudness
+            self.groups = groups
+        }
+
+        /// The numbers, for telling what a speaker or a room did.
+        public var words: String {
+            let changes = Group.allCases.map { String(format: "\($0.name.lowercased()) %.1f", groups[$0.rawValue]) }
+            return
+                "Change while the hiss played, in dB: \(String(format: "loudness %.1f", loudness)), \(changes.joined(separator: ", "))."
+        }
+    }
+
+    public init(levels: [Double], counted: [Bool], steadiness: Steadiness? = nil) {
         self.levels = levels
         self.counted = counted
+        self.steadiness = steadiness
+    }
+
+    /// Why the result is less certain, or nil. In simulated rooms the score stays within 3 points below this limit.
+    public var doubt: String? {
+        guard let groups = steadiness?.groups else { return nil }
+        let moved = Group.allCases.filter { groups[$0.rawValue] >= 0.5 }.map { $0.name.lowercased() }
+        guard !moved.isEmpty else { return nil }
+        return
+            "Less certain: the \(moved.formatted(.list(type: .and))) changed while the hiss played. A noise can do that, and so can a speaker that adjusts itself, like a bass boost. Measure again to see if the score holds."
     }
 }
 
@@ -106,7 +143,7 @@ public enum Problem: Error, Equatable, CaseIterable, Sendable {
         case .tooQuiet:
             "The speaker was too quiet for this room. Turn it up one step, or wait until the room is quieter."
         case .tooLoud: "The sound was too loud for the microphone. Turn the speaker down one step."
-        case .interrupted: "Something interrupted the test, like a door or talking. Try again when it's quiet."
+        case .interrupted: "The test ended before the hiss did, so there's no result. Try again."
         case .noSpeaker: "No speaker is connected. Connect it in Settings, under Bluetooth, then try again."
         case .noMicrophone: "The app can't use the microphone. Allow it in Settings, under Privacy & Security."
         case .speakerLost: "The speaker or microphone disconnected, so the test stopped. Connect it and try again."

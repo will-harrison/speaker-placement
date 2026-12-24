@@ -8,7 +8,10 @@ A TestFlight build is named by its version and build number, like 1.0 (2). Dates
 
 ## Unreleased
 
-Nothing yet.
+- A test is no longer stopped when the speaker or the room changes a little while the hiss
+  plays. The result is given, and marked "Less certain" if the bass, mids or highs changed.
+  ([D11](decisions/README.md#d11))
+- A spot's page shows how much the sound changed while it was measured.
 
 ## 1.0 (12), December 24, 2026
 
