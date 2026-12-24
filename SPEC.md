@@ -122,7 +122,10 @@ app has no network code.
   Desk". With three: "then 20% of the way from there toward Window". No measuring. **(asked)**
 - It is a guess, and says so. "Test it" adds the spot to the list; only a measurement can
   make it the winner.
-- The app stays silent when no in-between spot looks clearly better.
+- It holds best between spots less than about 3 ft (1 m) apart, and the app says so. In
+  simulated rooms about 3 suggestions in 10 beat every spot measured so far, against 1 in 4
+  for a random place in between. So it's a small edge, and only worth it because testing is quick.
+- The app stays silent when no in-between spot looks better.
 - When the best two are too close to call, it says two more spots would help.
 
 ## 10. Angles
@@ -153,7 +156,7 @@ app has no network code.
 - **OpenDyslexic** is a switch in Settings and on the first screen. It replaces every font in
   the app. Settings also explains how to use it elsewhere and how to go back.
 - Works with Dynamic Type, VoiceOver, light and dark.
-- Distances and temperatures, if they ever appear, are given in both imperial and metric.
+- Distances are given in both imperial and metric.
 
 ## 14. Updates never cost you your rooms
 
@@ -171,7 +174,7 @@ Each claim below came before its code, with the test that would prove it wrong.
 | **H3** | A disturbance is either ignored or reported, never silently scored. | Simulated: a burst in one of the three repeats moves the score by more than 3 points without a warning. | Playing the whole test twice. |
 | **H4** | How loud the speaker plays doesn't change the score. | Simulated: 10 dB louder moves any group score by more than 1 point. | Asking for an exact level, which needs a calibrated microphone. |
 | **H5** | An uncalibrated microphone can shift the tone but not the unevenness, so it can't hide a boomy corner. | Simulated: a smooth 6 dB bass error changes which of two spots is judged more uneven. | Trusting only calibrated microphones. |
-| **H6** | A suggested in-between spot beats both of its neighbors more often than a random in-between spot does. | Simulated: over many box-shaped rooms, it doesn't. | Always suggesting the midpoint. |
+| **H6** | Between spots within about 3 ft (1 m), a suggested place beats the best spot so far more often than a random place between the best two does. | Simulated: over 1500 box-shaped rooms, it doesn't. | Always suggesting the midpoint. Two earlier rules failed this test: giving a place in between the unevenness of its worst neighbor (it almost never suggested anything), and claiming it for spots at any distance (no better than chance). |
 | **H7** | iOS plays to a Bluetooth speaker in full quality while recording from its own or a USB microphone, if only `allowBluetoothA2DP` is set. | Real: the route shows a hands-free port, or the sound comes from the phone. | Setting the hands-free option too: Apple's documentation says that one then wins, in telephone quality. |
 | **H8** | The app's winner sounds best to the person in the seat. | Real: in a blind comparison they prefer the worst-scored spot. | |
 | **H9** | The same spot measured twice scores within 4 points. | Real: it doesn't. Then "too close to call" must widen. | |

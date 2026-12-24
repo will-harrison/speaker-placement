@@ -66,12 +66,16 @@ extension TestSound {
 /// A box-shaped room worked out from mirror images, for testing where to put a speaker.
 struct BoxRoom {
     let size: SIMD3<Double>, seat: SIMD3<Double>, reflect: Double
+    /// The speaker's own bass and highs, in dB. No speaker is neutral.
+    let bass: Double, highs: Double
 
     init(_ dice: inout Dice) {
         size = SIMD3(
             .random(in: 3...7, using: &dice), .random(in: 2.8...5.5, using: &dice), .random(in: 2.4...3, using: &dice))
         seat = SIMD3(size.x * .random(in: 0.2...0.8, using: &dice), size.y * .random(in: 0.2...0.8, using: &dice), 1.1)
         reflect = .random(in: 0.7...0.88, using: &dice)
+        bass = .random(in: -2...8, using: &dice)
+        highs = .random(in: -6...2, using: &dice)
     }
 
     func spot(_ dice: inout Dice) -> SIMD3<Double> {
@@ -90,7 +94,8 @@ struct BoxRoom {
                         let f = SIMD3(Double(flip & 1), Double(flip >> 1 & 1), Double(flip >> 2 & 1))
                         let image = 2 * n * size + (1 - 2 * f) * spot - seat
                         let r = (image * image).sum().squareRoot()
-                        let bounces = abs(x) + abs(y) + abs(z) + abs(x - Int(f.x)) + abs(y - Int(f.y)) + abs(z - Int(f.z))
+                        let bounces =
+                            abs(x) + abs(y) + abs(z) + abs(x - Int(f.x)) + abs(y - Int(f.y)) + abs(z - Int(f.z))
                         if bounces <= 9 { paths.append((r, pow(reflect, Double(bounces)) / max(r, 0.3))) }
                     }
                 }
@@ -99,12 +104,14 @@ struct BoxRoom {
         let levels = Band.all.map { band in
             let edges = band.edges
             let power = (0..<6).map { step -> Double in
-                let k = 2 * Double.pi * edges.lowerBound * pow(edges.upperBound / edges.lowerBound, (Double(step) + 0.5) / 6) / 343
+                let k =
+                    2 * Double.pi * edges.lowerBound
+                    * pow(edges.upperBound / edges.lowerBound, (Double(step) + 0.5) / 6) / 343
                 var re = 0.0, im = 0.0
                 for (r, a) in paths { re += a * cos(k * r); im -= a * sin(k * r) }
                 return re * re + im * im
             }
-            return 10 * log10(power.reduce(0, +) / 6)
+            return 10 * log10(power.reduce(0, +) / 6) + [bass, 0, highs][band.group.rawValue]
         }
         return Reading(levels: levels, counted: levels.map { _ in true })
     }

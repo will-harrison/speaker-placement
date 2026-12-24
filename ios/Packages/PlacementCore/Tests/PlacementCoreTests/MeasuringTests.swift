@@ -119,7 +119,7 @@ import Testing
     func soundCheck() throws {
         let check = TestSound(sampleRate: 48_000, level: -30, fadeIn: 1)
         // Too noisy for the check itself to count, but fine once the test plays 10 dB louder.
-        let take = check.record(in: room, noise: 0.005)
+        let take = check.record(in: room, noise: 0.02)
         #expect(throws: Problem.tooQuiet) { try check.read(take.samples, soundStart: take.soundStart) }
         #expect(throws: Never.self) { try check.read(take.samples, soundStart: take.soundStart, louderLater: 10) }
     }
@@ -147,7 +147,8 @@ import Testing
 @Suite struct CalibrationTests {
     @Test("Reads a miniDSP file and takes the microphone's errors out")
     func umik() throws {
-        let file = "\"Sens Factor =-1.378dB, SERNO: 7000000\"\n10.054\t-4.7\n50\t-2.0\n1000\t0.0\n12500\t3.0\n20016.8 1.0\n"
+        let file =
+            "\"Sens Factor =-1.378dB, SERNO: 7000000\"\n10.054\t-4.7\n50\t-2.0\n1000\t0.0\n12500\t3.0\n20016.8 1.0\n"
         let mic = try Calibration(text: file)
         #expect(mic.error(at: 50) == -2)
         #expect(mic.error(at: 1) == -4.7)
@@ -167,7 +168,9 @@ import Testing
 
     @Test(
         "Refuses files that aren't calibrations",
-        arguments: ["", "hello", "100 0", "100 0\n50 1", "100 0\n200 900", "100 nan\n200 0", "-5 0\n100 0", "100 0\n1e400 0"])
+        arguments: [
+            "", "hello", "100 0", "100 0\n50 1", "100 0\n200 900", "100 nan\n200 0", "-5 0\n100 0", "100 0\n1e400 0",
+        ])
     func bad(text: String) {
         #expect(throws: Calibration.Unreadable.self) { try Calibration(text: text) }
     }

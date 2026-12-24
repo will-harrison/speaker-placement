@@ -7,7 +7,8 @@ import Testing
 func made(bass: Double = 0, highs: Double = 0, bump: [Double] = [0, 0, 0]) -> Reading {
     let levels = Band.all.enumerated().map { i, band -> Double in
         let tone = [bass, 0, highs][band.group.rawValue]
-        return Taste.balanced.target(at: band.center) + tone + (i.isMultiple(of: 2) ? 1 : -1) * bump[band.group.rawValue]
+        return Taste.balanced.target(at: band.center) + tone + (i.isMultiple(of: 2) ? 1 : -1)
+            * bump[band.group.rawValue]
     }
     return Reading(levels: levels, counted: levels.map { _ in true })
 }
@@ -32,7 +33,8 @@ func made(bass: Double = 0, highs: Double = 0, bump: [Double] = [0, 0, 0]) -> Re
     @Test("Decent at everything beats great at one thing")
     func balance() {
         #expect(
-            Score(made(bass: 3, highs: 3), taste: .balanced).total > Score(made(bass: 0, highs: 9), taste: .balanced).total)
+            Score(made(bass: 3, highs: 3), taste: .balanced).total
+                > Score(made(bass: 0, highs: 9), taste: .balanced).total)
     }
 
     @Test("Bass weighs more than highs")
@@ -72,7 +74,9 @@ func made(bass: Double = 0, highs: Double = 0, bump: [Double] = [0, 0, 0]) -> Re
             let before = spots.map { Score($0, taste: .balanced).unevenness[0] }
             let after = tilted.map { Score($0, taste: .balanced).unevenness[0] }
             // Differences under 1 dB can't be told apart by ear or by a repeat.
-            if abs(before[0] - before[1]) > 1 { #expect((before[0] < before[1]) == (after[0] < after[1]), "room \(seed)") }
+            if abs(before[0] - before[1]) > 1 {
+                #expect((before[0] < before[1]) == (after[0] < after[1]), "room \(seed)")
+            }
         }
     }
 
@@ -108,11 +112,11 @@ func made(bass: Double = 0, highs: Double = 0, bump: [Double] = [0, 0, 0]) -> Re
         #expect(Set([blend.from, blend.toward, blend.then!.toward]) == [0, 1, 2])
     }
 
-    @Test("Nothing to say when one spot is as good, or all share a fault, or it's only bumpiness that differs")
+    @Test("Nothing to say when one spot is as good, or all share a fault")
     func silent() {
         #expect(Placement([made(), made(bass: 9)], taste: .balanced).blend == nil)
         #expect(Placement([made(bass: 8), made(bass: 9)], taste: .balanced).blend == nil)
-        #expect(Placement([made(bump: [4, 0, 0]), made(bump: [0, 4, 0])], taste: .balanced).blend == nil)
+        #expect(Placement([made(bump: [5, 0, 0]), made(bump: [6, 0, 0])], taste: .balanced).blend == nil)
     }
 
     @Test("Angles of one place are never blended")
@@ -127,37 +131,50 @@ func made(bass: Double = 0, highs: Double = 0, bump: [Double] = [0, 0, 0]) -> Re
         #expect(!Placement([made(), made(bass: 9)], taste: .balanced).tooClose)
     }
 
-    /// H6. The suggestion has to earn its place against a random in-between spot.
-    @Test("H6: suggestions beat their neighbors more often than random in-between spots do")
+    /// H6. The suggestion has to earn its place against a random spot between the best two.
+    @Test("H6: between spots within 3 ft (1 m), suggestions beat the best spot more often than random places do")
     func earnsItsPlace() {
-        var suggested = 0, won = 0, tried = 0, luckyWins = 0
-        for seed in 1...150 {
+        // Rooms vary a lot, so it takes many of them, run side by side, to tell skill from luck.
+        let suggested = Tally(), random = Tally()
+        DispatchQueue.concurrentPerform(iterations: 1500) { seed in
             var dice = Dice(UInt64(seed))
             let room = BoxRoom(&dice)
-            let places = (0..<6).map { _ in room.spot(&dice) }
-            let readings = places.map(room.reading)
-            let placement = Placement(readings, taste: .balanced)
-            func total(_ place: SIMD3<Double>) -> Double { Score(room.reading(at: place), taste: .balanced).total }
+            // Spots on one shelf, or along one wall.
+            let middle = room.spot(&dice), reach = [0.2, 0.45][seed % 2]
+            let places = (0..<6).map { _ in middle + (room.spot(&dice) - middle) * reach }
+            let placement = Placement(places.map(room.reading), taste: .balanced)
+            let best = placement.scores[placement.ranking[0]].total
 
-            let pair = Array(placement.ranking.shuffled(using: &dice).prefix(2))
-            let share = Double.random(in: 0.1...0.9, using: &dice)
-            tried += 1
-            if total(places[pair[0]] * (1 - share) + places[pair[1]] * share) > pair.map({ placement.scores[$0].total }).max()! {
-                luckyWins += 1
+            func test(_ from: Int, _ toward: Int, _ share: Double, _ tally: Tally) {
+                let way = places[toward] - places[from]
+                guard (way * way).sum() < 1 else { return }
+                let place = places[from] + way * share
+                tally.add(won: Score(room.reading(at: place), taste: .balanced).total > best)
             }
-            guard let blend = placement.blend else { continue }
-            suggested += 1
-            var place = places[blend.from] * (1 - Double(blend.share) / 100) + places[blend.toward] * Double(blend.share) / 100
-            var parts = [blend.from, blend.toward]
-            if let then = blend.then {
-                place = place * (1 - Double(then.share) / 100) + places[then.toward] * Double(then.share) / 100
-                parts.append(then.toward)
+            test(placement.ranking[0], placement.ranking[1], .random(in: 0.1...0.9, using: &dice), random)
+            if let blend = placement.blend, blend.then == nil {
+                test(blend.from, blend.toward, Double(blend.share) / 100, suggested)
             }
-            if total(place) > parts.map({ placement.scores[$0].total }).max()! { won += 1 }
         }
-        print("H6: suggested in \(suggested) of 150 rooms, better in \(won); random spots better in \(luckyWins) of \(tried)")
-        #expect(suggested >= 20)
-        #expect(Double(won) / Double(suggested) > Double(luckyWins) / Double(tried))
+        print(
+            "H6: \(suggested.won) of \(suggested.tried) suggestions beat the best spot, and \(random.won) of \(random.tried) random ones did"
+        )
+        #expect(suggested.tried >= 200)
+        #expect(suggested.rate > random.rate)
+    }
+}
+
+/// Counts from rooms that are worked out side by side.
+private final class Tally: @unchecked Sendable {
+    private let lock = NSLock()
+    private(set) var tried = 0, won = 0
+    var rate: Double { Double(won) / Double(tried) }
+
+    func add(won better: Bool) {
+        lock.withLock {
+            tried += 1
+            if better { won += 1 }
+        }
     }
 }
 
@@ -166,7 +183,8 @@ func made(bass: Double = 0, highs: Double = 0, bump: [Double] = [0, 0, 0]) -> Re
     func blendWords() {
         let names = ["Bookshelf", "Desk", "Window"]
         #expect(
-            Blend(from: 0, toward: 1, share: 40, then: nil).sentence(names) == "40% of the way from Bookshelf toward Desk")
+            Blend(from: 0, toward: 1, share: 40, then: nil).sentence(names)
+                == "40% of the way from Bookshelf toward Desk")
         #expect(
             Blend(from: 0, toward: 1, share: 40, then: .init(toward: 2, share: 20)).sentence(names)
                 == "40% of the way from Bookshelf toward Desk, then 20% of the way from there toward Window")
@@ -182,7 +200,9 @@ func made(bass: Double = 0, highs: Double = 0, bump: [Double] = [0, 0, 0]) -> Re
 
     @Test("EQ advice, and none when there's nothing to set")
     func eqWords() {
-        #expect(Score(made(bass: 4, highs: -2), taste: .balanced, canEQ: true).eqAdvice == "Turn the bass down about 4 dB. Turn the highs up about 2 dB.")
+        #expect(
+            Score(made(bass: 4, highs: -2), taste: .balanced, canEQ: true).eqAdvice
+                == "Turn the bass down about 4 dB. Turn the highs up about 2 dB.")
         #expect(Score(made(), taste: .balanced, canEQ: true).eqAdvice == nil)
         #expect(Score(made(bass: 4), taste: .balanced).eqAdvice == nil)
     }
