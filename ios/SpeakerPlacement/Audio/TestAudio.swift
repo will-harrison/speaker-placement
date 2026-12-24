@@ -59,17 +59,19 @@ protocol TestAudio {
             try await Task.sleep(for: .seconds(3))
             if request.louderLater > 0 { return .demo(bass: 0) }
             turn += 1
-            return .demo(bass: [8, -4, 12][turn % 3])
+            return .demo(bass: [8, -4, 12][turn % 3], change: turn == 2 ? 2 : 0.1)
         }
     }
 
     extension Reading {
-        fileprivate static func demo(bass: Double) -> Reading {
+        fileprivate static func demo(bass: Double, change: Double = 0) -> Reading {
             let levels = Band.all.enumerated().map { i, band in
                 Taste.balanced.target(at: band.center) + (band.group == .bass ? bass : 0)
                     + (i.isMultiple(of: 2) ? 1.5 : -1.5)
             }
-            return Reading(levels: levels, counted: levels.map { _ in true })
+            return Reading(
+                levels: levels, counted: levels.map { _ in true },
+                steadiness: .init(loudness: 1, groups: [change, 0.1, 0.1]))
         }
     }
 #endif

@@ -12,7 +12,7 @@ I can't see any of this. If you back up your device, that backup can include it.
 - **Your rooms and spots:** the names you give them, which way the speaker faced, the sound
   you like and whether you use an EQ. They make up your list of rooms.
 - **How loud each spot measured:** one level for each of 25 ranges of pitch, whether it was
-  louder than the room, and the name of the microphone that heard it. The scores and
+  louder than the room, how much the sound changed while it played, and the name of the microphone that heard it. The scores and
   suggestions come from these.
 - **Your settings:** Comfortable or Standard, the wait before the sound, the font, that you've
   read the first screen, and the microphone you picked.

@@ -8,6 +8,18 @@ own `NNNN-title.md` in this folder, linked from its entry.
 This repo is public. Leave out names, contact details, device, team and key IDs, server
 names, quotes from chats and open security problems.
 
+### D11
+**A result that wobbled is given and marked, not refused** · 2026-12-24
+
+The three repeats are compared after taking out the change in overall loudness, for the bass,
+mids and highs apart. A half decibel or more marks the result "Less certain".
+- **Why:** the first real test was refused every time, though the hiss played through and the
+  speaker was loud enough. In simulated rooms ordinary noise never causes that, but a speaker
+  getting 1 dB quieter per repeat always does, and that doesn't change the score. What that
+  speaker did isn't known yet, so a spot's page now shows the changes in numbers.
+- **Turned down:** a higher limit, which would still average a disturbance in one part of the
+  sound away. Playing the hiss again by itself, which is more sound for someone who finds it hard.
+
 ### D10
 **TestFlight builds are signed at the upload, not when they're built** · 2026-12-24
 

@@ -4,6 +4,12 @@ What each TestFlight build changes, for testers. The next upload sends the top s
 TestFlight's "What to Test", with "What to try" from the [tester guide](TESTER_GUIDE.md).
 Keep it to plain text and "- " lists. The full history is in the [change log](CHANGELOG.md).
 
+## Next build
+
+- Fixed: the test could stop with "Something interrupted the test" though the hiss played through.
+- If the sound changed while the hiss played, you now get a result marked "Less certain", with the reason.
+- A spot's page shows how much the sound changed, in dB. If you see "Less certain", please send me that line.
+
 ## 1.0 (12), December 24, 2026
 
 The first test build. It needs iOS or iPadOS 18 or later.

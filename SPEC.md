@@ -81,8 +81,13 @@ In both modes:
 5. **Result,** or a plain reason why it didn't work and what to change.
 
 A measurement is refused, with a reason, when: the speaker is too quiet for the room, the
-microphone overloads, something interrupted it (a door, talking), the speaker disconnected,
+microphone overloads, the recording ends early, the speaker disconnected,
 or the phone's own speaker would play instead. It never falls back to the phone's speaker.
+
+The hiss repeats three times without a gap, and the repeats are compared. A change in overall
+loudness is left out, because it never matters. If the bass, mids or highs changed by 0.5 dB or
+more on average, the result is still given, marked "Less certain" with the reason, and the room
+says to measure that spot again. A spot's page shows the changes in numbers.
 
 A **sound check** plays the same hiss 10 dB quieter, before the first spot. It says whether the
 volume is right, and it is also a gentle first taste of the sound. The volume stays the same
@@ -171,13 +176,14 @@ Each claim below came before its code, with the test that would prove it wrong.
 |---|---|---|---|
 | **H1** | A repeating hiss gives the same levels whatever the Bluetooth delay, from 0 to 1 s, with no need to line up what was played with what was heard. | Simulated: any band moves more than 0.5 dB between delays of 0, 0.15, 0.4 and 1 s, or with a speaker clock 0.02% off. | A rising sweep, lined up by matching. iOS reports Bluetooth delay, but others measured it 50 ms off and drifting, and a sweep is harsher to hear. |
 | **H2** | The levels are the room's, to within 1 dB per band, with noise 15 dB below the sound. | Simulated: a known room response comes back more than 1 dB off in any counted band. | Counting every band and hoping. |
-| **H3** | A disturbance is either ignored or reported, never silently scored. | Simulated: a burst in one of the three repeats moves the score by more than 3 points without a warning. | Playing the whole test twice. |
+| **H3** | A disturbance is either ignored or reported, never silently scored. | Simulated: a burst in one of the three repeats, or a hum that starts partway, moves the score by more than 3 points without a warning. | Playing the whole test twice. |
 | **H4** | How loud the speaker plays doesn't change the score. | Simulated: 10 dB louder moves any group score by more than 1 point. | Asking for an exact level, which needs a calibrated microphone. |
 | **H5** | An uncalibrated microphone can shift the tone but not the unevenness, so it can't hide a boomy corner. | Simulated: a smooth 6 dB bass error changes which of two spots is judged more uneven. | Trusting only calibrated microphones. |
 | **H6** | Between spots within about 3 ft (1 m), a suggested place beats the best spot so far more often than a random place between the best two does. | Simulated: over 1500 box-shaped rooms, it doesn't. | Always suggesting the midpoint. Two earlier rules failed this test: giving a place in between the unevenness of its worst neighbor (it almost never suggested anything), and claiming it for spots at any distance (no better than chance). |
 | **H7** | iOS plays to a Bluetooth speaker in full quality while recording from its own or a USB microphone, if only `allowBluetoothA2DP` is set. | Real: the route shows a hands-free port, or the sound comes from the phone. | Setting the hands-free option too: Apple's documentation says that one then wins, in telephone quality. |
 | **H8** | The app's winner sounds best to the person in the seat. | Real: in a blind comparison they prefer the worst-scored spot. | |
 | **H9** | The same spot measured twice scores within 4 points. | Real: it doesn't. Then "too close to call" must widen. | |
+| **H10** | A speaker that changes its own loudness or bass while the hiss plays can still be measured. | Simulated: a change of 0.8 to 1.5 dB per repeat stops the test or moves the score by 1 point, or a bass boost letting go isn't marked. Real: a test in an ordinary room is refused though the hiss played through. | Refusing when the repeats differ by 1.5 dB, as the first test build did. It refused loudness changes that don't matter, and let a hum through that moved the score by 30. |
 
 ## Later, not in the first version
 

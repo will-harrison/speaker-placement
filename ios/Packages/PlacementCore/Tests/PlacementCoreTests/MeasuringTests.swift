@@ -122,7 +122,14 @@ import Testing
     func bassLetsGo() throws {
         let take = changing(3, below: 120).record(in: room)
         let doubt = try #require(try sound.read(take.samples, soundStart: take.soundStart).doubt)
-        #expect(doubt.contains("bass"))
+        #expect(doubt.contains("the bass changed"))
+    }
+
+    @Test("The change is told in numbers")
+    func words() {
+        #expect(
+            Reading.Steadiness(loudness: 1.94, groups: [2.1, 0.2, 0.14]).words
+                == "Change while the hiss played, in dB: loudness 1.9, bass 2.1, mids 0.2, highs 0.1.")
     }
 
     @Test("Steady room noise 15 dB below the hiss raises no doubt", arguments: [UInt64(1), 2, 3])

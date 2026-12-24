@@ -131,6 +131,7 @@ final class FirstVersionUITests: XCTestCase {
         let spot = app.staticTexts["Spot 2"].firstMatch
         scroll(to: spot)
         spot.tap()
+        XCTAssertTrue(text("Less certain: the bass changed").waitForExistence(timeout: 5))
         tap("Show the chart")
         shoot("\(font) 10 one spot")
         try checkNothingIsCutOff("one spot")

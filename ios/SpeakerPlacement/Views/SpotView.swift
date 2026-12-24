@@ -68,6 +68,7 @@ struct SpotView: View {
                 }
                 .accessibilityElement(children: .combine)
             }
+            if let doubt = reading.doubt { Text(doubt) }
         } header: {
             Heading("Against \(room.taste.name.lowercased())")
         } footer: {
@@ -81,6 +82,8 @@ struct SpotView: View {
                 Text("Solid: what reaches your seat. Dashed: the sound you like. In dB, bass on the left.")
                     .font(.words(.footnote)).foregroundStyle(Theme.quiet)
             }
+        } footer: {
+            if let steadiness = reading.steadiness { Text(steadiness.words).font(.words(.footnote)) }
         }
     }
 }

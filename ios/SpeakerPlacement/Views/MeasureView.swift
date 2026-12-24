@@ -186,6 +186,7 @@ struct MeasureView: View {
                 }
                 .accessibilityElement(children: .combine)
                 ForEach(PlacementCore.Group.allCases, id: \.self) { Text("\($0.name): \(score.words($0))") }
+                if let doubt = room.measured[index].reading?.doubt { Text(doubt) }
             }
         }
     }
