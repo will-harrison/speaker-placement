@@ -56,7 +56,7 @@ protocol TestAudio {
             stage(.listening)
             try await Task.sleep(for: .seconds(1))
             stage(.playing)
-            try await Task.sleep(for: .seconds(4))
+            try await Task.sleep(for: .seconds(3))
             if request.louderLater > 0 { return .demo(bass: 0) }
             turn += 1
             return .demo(bass: [8, -4, 12][turn % 3])

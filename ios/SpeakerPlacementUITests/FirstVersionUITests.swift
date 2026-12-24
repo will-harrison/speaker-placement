@@ -7,7 +7,8 @@ final class FirstVersionUITests: XCTestCase {
     private let app = XCUIApplication()
 
     override func setUp() async throws {
-        continueAfterFailure = false
+        // A missing button makes every later step fail too, but a cut-off word doesn't.
+        continueAfterFailure = true
         app.launchArguments = ["-demo"]
         app.launch()
     }
@@ -28,7 +29,12 @@ final class FirstVersionUITests: XCTestCase {
         for _ in 0..<6 where !(button.waitForExistence(timeout: 2) && button.isHittable) {
             app.swipeUp(velocity: .slow)
         }
-        XCTAssertTrue(button.isHittable, "No button \(label)", file: file, line: line)
+        guard button.isHittable else {
+            continueAfterFailure = false
+            return XCTFail(
+                "No button \(label). On screen: \(app.buttons.allElementsBoundByIndex.map(\.label))", file: file,
+                line: line)
+        }
         button.tap()
     }
 
@@ -54,8 +60,14 @@ final class FirstVersionUITests: XCTestCase {
     }
 
     /// S6 and WCAG: nothing is cut off, in both fonts.
-    private func checkNothingIsCutOff() throws {
-        try app.performAccessibilityAudit(for: [.textClipped, .sufficientElementDescription])
+    private func checkNothingIsCutOff(_ screen: String) throws {
+        var problems: [String] = []
+        try app.performAccessibilityAudit(for: [.textClipped, .sufficientElementDescription]) { issue in
+            problems.append(
+                "\(issue.compactDescription): \(issue.element?.label ?? "no element") \(issue.element?.frame ?? .zero)")
+            return true
+        }
+        XCTAssertEqual(problems, [], screen)
     }
 
     /// The whole way through, in both fonts.
@@ -65,12 +77,12 @@ final class FirstVersionUITests: XCTestCase {
         passTheWarning(dyslexic: dyslexic)
         makeAQuickRoom()
         shoot("\(font) 2 new room")
-        try checkNothingIsCutOff()
+        try checkNothingIsCutOff("new room")
 
         tap("Measure Spot 1")
         XCTAssertTrue(text("Plays on: Demo speaker").waitForExistence(timeout: 5))
         shoot("\(font) 3 sound check")
-        try checkNothingIsCutOff()
+        try checkNothingIsCutOff("sound check")
         tap("Wait before the sound")
         app.buttons["5 seconds"].tap()
         tap("Start")
@@ -91,7 +103,7 @@ final class FirstVersionUITests: XCTestCase {
         XCTAssertTrue(text("Best so far: Spot 1, facing your seat").waitForExistence(timeout: 5))
         XCTAssertTrue(text("Worth a try").exists)
         shoot("\(font) 8 results")
-        try checkNothingIsCutOff()
+        try checkNothingIsCutOff("results")
 
         app.swipeUp()
         shoot("\(font) 9 spots")
@@ -103,7 +115,7 @@ final class FirstVersionUITests: XCTestCase {
         app.staticTexts["Spot 2"].firstMatch.tap()
         tap("Show the chart")
         shoot("\(font) 10 one spot")
-        try checkNothingIsCutOff()
+        try checkNothingIsCutOff("one spot")
     }
 
     func testMeasuringARoomInTheDefaultFont() throws { try measureARoom(dyslexic: false) }
@@ -131,7 +143,7 @@ final class FirstVersionUITests: XCTestCase {
         passTheWarning()
         app.buttons["Settings"].tap()
         shoot("Settings")
-        try checkNothingIsCutOff()
+        try checkNothingIsCutOff("settings")
         tap("What you'll hear")
         XCTAssertTrue(text("like rain").waitForExistence(timeout: 5))
         shoot("Guide")
