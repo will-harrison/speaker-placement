@@ -1,0 +1,14 @@
+# Weekly grouped updates. The cooldown waits a week after a release before
+# proposing it, so a hijacked release is usually pulled before it reaches us.
+# PlacementCore has no dependencies, so only the actions need watching.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

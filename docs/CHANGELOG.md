@@ -1,0 +1,19 @@
+# Change log
+
+Everything that changed in Speaker Placement, newest first, with the
+[decision](decisions/README.md) behind it where there is one. The short version for users
+is in [BUILD_NOTES.md](BUILD_NOTES.md).
+
+A TestFlight build is named by its version and build number, like 1.0 (2). Dates are US Central.
+
+## Unreleased
+
+- The first version, for iPhone and iPad. ([#1](https://github.com/will-harrison/speaker-placement/pull/1), [spec](../SPEC.md))
+- `PlacementCore` makes the test sound, reads the recording, scores spots and suggests places
+  in between. It runs on Linux and is tested in simulated rooms. ([D2](decisions/README.md#d2), [D4](decisions/README.md#d4), [D6](decisions/README.md#d6), [D7](decisions/README.md#d7))
+- A warning before any sound, Comfortable mode by default, and a sound guide. ([D3](decisions/README.md#d3))
+- Saved rooms, renamable spots, three sounds to pick from, angles, and an EQ option. ([D8](decisions/README.md#d8))
+- Any connected microphone, with calibration files. ([D5](decisions/README.md#d5))
+- OpenDyslexic as an option from the first build.
+- Checks: tests on Linux for every change, the app on a Mac once a pull request is ready,
+  and an upload to TestFlight on every merge. ([D9](decisions/README.md#d9))

@@ -1,0 +1,85 @@
+# Decision log
+
+What was decided for Speaker Placement and why, newest first. The [change log](../CHANGELOG.md)
+points here by number. A new decision takes the next number and goes at the top. When one
+replaces another, the old entry stays and says so. A decision that needs more room gets its
+own `NNNN-title.md` in this folder, linked from its entry.
+
+This repo is public. Leave out names, contact details, device, team and key IDs, server
+names, quotes from chats and open security problems.
+
+### D9
+**Little Mac time: Linux checks everything it can** · 2026-12-23
+
+A Mac runs once a pull request is ready, not on drafts, and once per upload. An upload
+doesn't run the simulator again.
+- **Why:** the repo is public for now, which makes Mac builds free. Once it's private, the
+  monthly allowance is about three hours, shared with other repos.
+- **Turned down:** running everything on a Mac for every push, as ZenAlarm does.
+
+### D8
+**EQ is advice, off by default** · 2026-12-23
+
+With it on, the score forgives what an EQ can fix, and the result says what to set.
+- **Why:** an EQ can cut a boomy peak but can't fill a hole, so the best spot differs. An
+  iPhone app can't EQ another app's music.
+- **Turned down:** playing music through the app just to EQ it.
+
+### D7
+**In-between spots are guesses, and are called that** · 2026-12-23
+
+A place part of the way is taken to sound that part of the way between.
+- **Why:** it was asked for, and it needs no measuring tape.
+- **What testing showed:** the first rule, which assumed the worst neighbor's unevenness,
+  made one suggestion in 150 simulated rooms. The rule in use beat every measured spot in
+  about 3 of 10 tries when the spots were within about 3 ft (1 m), against 1 in 4 for a
+  random place. Farther apart it was no better than chance, so the app says to keep to close ones.
+- **Turned down:** always suggesting the midpoint. Asking for distances.
+
+### D6
+**A score is half average, half weakest group** · 2026-12-23
+
+Bass counts for half of the average, mids 30%, highs 20%.
+- **Why:** a spot that is decent at everything should beat one that is great at one thing,
+  and moving a speaker mostly changes the bass.
+- **Turned down:** a plain average, which hides one bad group.
+
+### D5
+**The device's own microphone is good enough to compare spots** · 2026-12-23
+
+A calibration file can be added for a USB microphone. Without one, bass is called an estimate.
+- **Why:** the same microphone hears every spot, so most of its errors cancel out.
+- **Turned down:** requiring a measurement microphone. Built-in corrections per iPhone
+  model, which would mean measuring every model.
+
+### D4
+**The core has its own small Fourier transform** · 2026-12-23
+
+- **Why:** Apple's Accelerate isn't on Linux or Android, and the core has to run on both.
+  It's 40 lines and fast enough.
+- **Turned down:** a package, for one function.
+
+### D3
+**Comfortable mode is the default, and nobody can miss it** · 2026-12-23
+
+Quieter, slower and with a longer wait. Standard is one tap away, on the first screen.
+- **Why:** someone who needs it shouldn't have to find it after the first sound.
+- **Turned down:** asking which one first, which makes people explain themselves. Showing a
+  loudness limit in decibels, which the app couldn't keep without a calibrated microphone.
+
+### D2
+**The test sound is a repeating hiss, not a rising tone** · 2026-12-23
+
+It repeats exactly every 1.4 seconds, so any stretch of that length holds all of it.
+- **Why:** nothing has to be lined up, so Bluetooth delay can't spoil it, and it's gentler to
+  hear. Playing it three times also shows when a noise got in.
+- **Turned down:** the rising sweep most tools use. It copes better with noise, and may come
+  back as an option.
+
+### D1
+**A native iPhone and iPad app first, on a core any platform can use** · 2026-12-23
+
+Android and computers come later. Replaces an earlier idea of one web app.
+- **Why:** it was asked to be set up like ZenAlarm. Native code also gets sound with iOS's
+  processing turned down, which a web page can't promise.
+- **Turned down:** the web app, which would have reached every platform at once.

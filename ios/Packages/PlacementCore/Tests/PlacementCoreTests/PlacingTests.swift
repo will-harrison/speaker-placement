@@ -207,3 +207,16 @@ private final class Tally: @unchecked Sendable {
         #expect(Score(made(bass: 4), taste: .balanced).eqAdvice == nil)
     }
 }
+
+@Suite struct ChartTests {
+    @Test("The chart lines up the heard sound with the picked one on the mids, and leaves out bands that don't count")
+    func chart() {
+        var reading = made(bass: 6)
+        for i in reading.levels.indices { reading.levels[i] += 40 }
+        reading.counted[0] = false
+        let points = reading.chart(for: .balanced)
+        #expect(points.count == 24)
+        #expect(abs(points[0].heard - points[0].wanted - 6) < 1e-9)
+        #expect(abs(points.last!.heard - points.last!.wanted) < 1e-9)
+    }
+}

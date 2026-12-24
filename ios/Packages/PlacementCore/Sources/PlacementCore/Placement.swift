@@ -155,3 +155,23 @@ public struct Placement: Sendable {
         return best.blend
     }
 }
+
+extension Reading {
+    public struct Point: Sendable {
+        public let frequency: Double
+        /// In dB against the mids.
+        public let heard: Double
+        public let wanted: Double
+    }
+
+    /// The sound at the seat next to the picked one, lined up on the mids.
+    public func chart(for taste: Taste) -> [Point] {
+        let bands = Band.all.indices.filter { counted[$0] }
+        let mids = bands.filter { Band.all[$0].group == .mids }
+        let shift = mids.reduce(0) { $0 + levels[$1] - taste.target(at: Band.all[$1].center) } / Double(mids.count)
+        return bands.map { band in
+            let center = Band.all[band].center
+            return Point(frequency: center, heard: levels[band] - shift, wanted: taste.target(at: center))
+        }
+    }
+}

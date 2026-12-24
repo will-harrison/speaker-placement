@@ -1,0 +1,64 @@
+# XcodeGen spec. CI runs `xcodegen generate` to produce SpeakerPlacement.xcodeproj,
+# so no hand-edited Xcode project lives in the repo.
+name: SpeakerPlacement
+options:
+  bundleIdPrefix: com.willharrison
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ${DEVELOPMENT_TEAM}
+    CODE_SIGN_STYLE: Automatic
+packages:
+  PlacementCore:
+    path: Packages/PlacementCore
+targets:
+  SpeakerPlacement:
+    type: application
+    platform: iOS
+    sources:
+      - path: SpeakerPlacement
+      # The guide on screen and in docs/ is one file.
+      - path: ../docs/SOUND_GUIDE.md
+        buildPhase: resources
+    dependencies:
+      - package: PlacementCore
+    info:
+      path: SpeakerPlacement/Info.plist
+      properties:
+        CFBundleDisplayName: Placement
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad:
+          [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown,
+           UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSMicrophoneUsageDescription: "The app listens to its own test sound from your seat, to find the best place for your speaker. Sound is analyzed on your device, never saved or sent."
+        ITSAppUsesNonExemptEncryption: false
+        UIAppFonts: [Gabarito_400Regular.ttf, Gabarito_600SemiBold.ttf, Montserrat_400Regular.ttf, Inconsolata_400Regular.ttf, Inconsolata_600SemiBold.ttf, OpenDyslexic-Regular.otf, OpenDyslexic-Bold.otf]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.willharrison.speakerplacement
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  SpeakerPlacementUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [SpeakerPlacementUITests]
+    dependencies:
+      - target: SpeakerPlacement
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  SpeakerPlacement:
+    build:
+      targets:
+        SpeakerPlacement: all
+    test:
+      targets: [SpeakerPlacementUITests]
