@@ -60,6 +60,8 @@ import Testing
         #expect(reading.counted[5...].allSatisfy { $0 })
     }
 
+    func score(_ reading: Reading) -> Double { Score(reading, taste: .balanced).total }
+
     @Test("H3: a bang during the test is ignored or reported", arguments: [0.02, 0.1, 0.3], [2.1, 3.0, 4.5, 5.9])
     func bang(loud: Double, at seconds: Double) throws {
         let clean = sound.record(in: room, delay: 0.2)
@@ -69,13 +71,64 @@ import Testing
         for i in 0..<14_000 where start + i < take.samples.count {
             take.samples[start + i] += Float(Double.random(in: -1...1, using: &dice) * loud * exp(-Double(i) / 4_000))
         }
-        let expected = Score(try sound.read(clean.samples, soundStart: clean.soundStart), taste: .balanced).total
+        let expected = score(try sound.read(clean.samples, soundStart: clean.soundStart))
         do {
-            let score = Score(try sound.read(take.samples, soundStart: take.soundStart), taste: .balanced).total
-            #expect(abs(score - expected) <= 3)
+            let reading = try sound.read(take.samples, soundStart: take.soundStart)
+            #expect(reading.doubt != nil || abs(score(reading) - expected) <= 3)
         } catch let problem as Problem {
-            #expect(problem == .interrupted || problem == .tooLoud)
+            #expect(problem == .tooLoud)
         }
+    }
+
+    @Test(
+        "H3: something that starts up during the test and only touches some of the sound is ignored or reported",
+        arguments: [90.0, 700], [0.003, 0.03, 0.1])
+    func startsUp(pitch: Double, loud: Double) throws {
+        let clean = sound.record(in: room, delay: 0.2)
+        var take = clean
+        for i in (take.soundStart + 220_000)..<take.samples.count {
+            // A hum that wanders over half an octave, like a motor or a voice.
+            let t = Double(i) / 48_000
+            take.samples[i] += Float(loud * sin(2 * .pi * pitch * (t + 0.03 * sin(5 * t))))
+        }
+        let reading = try sound.read(take.samples, soundStart: take.soundStart)
+        let expected = score(try sound.read(clean.samples, soundStart: clean.soundStart))
+        #expect(reading.doubt != nil || abs(score(reading) - expected) <= 3)
+    }
+
+    /// The hiss as a speaker plays it that changes itself on the way, by some dB per repeat below a pitch.
+    func changing(_ perRepeat: Double, below pitch: Double) -> TestSound {
+        var changed = sound
+        let keep = exp(-2 * .pi * pitch / 48_000)
+        var low = 0.0
+        for i in changed.samples.indices {
+            let x = Double(sound.samples[i])
+            low = pitch.isFinite ? keep * low + (1 - keep) * x : x
+            changed.samples[i] = Float(x + low * (pow(10, -perRepeat * Double(i) / Double(TestSound.period) / 20) - 1))
+        }
+        return changed
+    }
+
+    @Test("H10: a speaker that gets quieter or louder by itself is still measured", arguments: [-1.0, 0.8, 1.5])
+    func loudnessMoves(perRepeat: Double) throws {
+        let steady = sound.record(in: room), moving = changing(perRepeat, below: .infinity).record(in: room)
+        let reading = try sound.read(moving.samples, soundStart: moving.soundStart)
+        #expect(reading.doubt == nil)
+        #expect(abs(score(reading) - score(try sound.read(steady.samples, soundStart: steady.soundStart))) < 1)
+        #expect(abs(reading.steadiness!.loudness - 2 * abs(perRepeat)) < 0.3)
+    }
+
+    @Test("H10: a bass boost that lets go gives a result, marked as less certain")
+    func bassLetsGo() throws {
+        let take = changing(3, below: 120).record(in: room)
+        let doubt = try #require(try sound.read(take.samples, soundStart: take.soundStart).doubt)
+        #expect(doubt.contains("bass"))
+    }
+
+    @Test("Steady room noise 15 dB below the hiss raises no doubt", arguments: [UInt64(1), 2, 3])
+    func steadyNoise(seed: UInt64) throws {
+        let take = sound.record(in: room, noise: 0.1 * pow(10, -15 / 20), seed: seed)
+        #expect(try sound.read(take.samples, soundStart: take.soundStart).doubt == nil)
     }
 
     @Test("H4: loudness doesn't change the score")
