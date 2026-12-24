@@ -89,6 +89,11 @@ public struct Reading: Codable, Equatable, Sendable {
     public var levels: [Double]
     /// Whether the speaker was clearly louder than the room in that band.
     public var counted: [Bool]
+
+    public init(levels: [Double], counted: [Bool]) {
+        self.levels = levels
+        self.counted = counted
+    }
 }
 
 /// Why a measurement was refused.
