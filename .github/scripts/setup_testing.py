@@ -27,19 +27,37 @@ if not group:
         "relationships": {"app": {"data": {"type": "apps", "id": app}}}}})["data"]
 print("Group:", {k: group["attributes"].get(k) for k in ("name", "isInternalGroup", "hasAccessToAllBuilds")})
 
-inside = call("GET", f"betaGroups/{group['id']}/betaTesters")["data"]
-if not inside:
-    known = find("betaTesters", email=owner["username"])
-    if known:
-        quietly("POST", f"betaGroups/{group['id']}/relationships/betaTesters",
-                {"data": [{"type": "betaTesters", "id": known[0]["id"]}]})
-    else:
-        call("POST", "betaTesters", {"data": {
-            "type": "betaTesters",
-            "attributes": {"email": owner["username"], "firstName": owner["firstName"], "lastName": owner["lastName"]},
-            "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": group["id"]}]}}}})
-    inside = call("GET", f"betaGroups/{group['id']}/betaTesters")["data"]
-print("Testers:", len(inside), [t["attributes"].get("state") for t in inside])
+def show(testers):
+    return [{k: t["attributes"].get(k) for k in ("inviteType", "state")} | {"id": t["id"][:8]} for t in testers]
+
+
+def attempt(what, *request):
+    try:
+        quietly(*request)
+        print(what, "worked")
+        return True
+    except SystemExit as error:
+        print(what, "failed:", error)
+
+
 for build in find("builds", app=app):
     print("Build", build["attributes"]["version"], build["attributes"]["processingState"],
           call("GET", f"builds/{build['id']}/buildBetaDetail")["data"]["attributes"])
+known = find("betaTesters", email=owner["username"])
+print("Known:", show(known))
+others = [g for g in call("GET", "betaGroups?limit=50")["data"] if g["attributes"]["isInternalGroup"]]
+for other in others:
+    testers = call("GET", f"betaGroups/{other['id']}/betaTesters")["data"]
+    print("Internal group", other["attributes"]["name"], show(testers))
+    known += [t for t in testers if t["attributes"].get("email", "").lower() == owner["username"].lower()]
+inside = call("GET", f"betaGroups/{group['id']}/betaTesters")["data"]
+ids = {t["id"] for t in known}
+if not inside:
+    attempt("Creating", "POST", "betaTesters", {"data": {
+        "type": "betaTesters",
+        "attributes": {"email": owner["username"], "firstName": owner["firstName"], "lastName": owner["lastName"]},
+        "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": group["id"]}]}}}}) or any(
+            attempt(f"Adding {i[:8]}", "POST", f"betaTesters/{i}/relationships/betaGroups",
+                    {"data": [{"type": "betaGroups", "id": group["id"]}]}) for i in ids)
+    inside = call("GET", f"betaGroups/{group['id']}/betaTesters")["data"]
+print("Testers:", len(inside), show(inside))
