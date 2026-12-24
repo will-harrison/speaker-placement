@@ -59,6 +59,9 @@ jobs:
           xcodebuild test -project SpeakerPlacement.xcodeproj -scheme SpeakerPlacement \
             -destination "id=$SIM" -resultBundlePath "$RUNNER_TEMP/tests.xcresult" CODE_SIGNING_ALLOWED=NO -quiet \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 240
+      - name: Say what failed, and how long each test took
+        if: ${{ !cancelled() && steps.app-tests.outcome != 'skipped' }}
+        run: xcrun xcresulttool get test-results tests --path "$RUNNER_TEMP/tests.xcresult" | grep -E '"(name|duration|result)"'
       - name: Collect screenshots
         if: ${{ !cancelled() && steps.app-tests.outcome != 'skipped' }}
         run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/tests.xcresult" --output-path "$RUNNER_TEMP/screenshots"
