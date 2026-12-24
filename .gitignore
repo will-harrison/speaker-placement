@@ -1,0 +1,7 @@
+.DS_Store
+ios/SpeakerPlacement.xcodeproj/
+ios/SpeakerPlacement/Info.plist
+ios/Packages/PlacementCore/.build/
+ios/build/
+*.p8
+__pycache__/
