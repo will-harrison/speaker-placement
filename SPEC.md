@@ -155,7 +155,7 @@ app has no network code.
 - The same fonts and colors as ZenAlarm: Montserrat titles, Gabarito text, Inconsolata numbers.
 - **OpenDyslexic** is a switch in Settings and on the first screen. It replaces every font in
   the app. Settings also explains how to use it elsewhere and how to go back.
-- Works with Dynamic Type, VoiceOver, light and dark.
+- Works with Dynamic Type up to the largest size, VoiceOver, light and dark.
 - Distances are given in both imperial and metric.
 
 ## 14. Updates never cost you your rooms

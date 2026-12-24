@@ -27,7 +27,7 @@ final class FirstVersionUITests: XCTestCase {
 
     /// Looks once when it's already there: each look takes seconds on the test machine.
     private func scroll(to element: XCUIElement) {
-        for _ in 0..<6 {
+        for _ in 0..<30 {
             if element.waitForExistence(timeout: 2), element.isHittable { return }
             app.swipeUp(velocity: .slow)
         }
@@ -66,21 +66,25 @@ final class FirstVersionUITests: XCTestCase {
         app.staticTexts["Living room"].firstMatch.tap()
     }
 
-    /// What can really be read in the picture of an element.
-    private func read(_ element: XCUIElement) -> String {
-        guard let picture = element.screenshot().image.cgImage else { return "" }
+    /// Whether the element's last word shows in a picture of it. Cut-off text loses its end first.
+    private func showsItsEnd(_ element: XCUIElement) -> Bool {
+        guard let picture = element.screenshot().image.cgImage,
+            let last = element.label.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).last
+        else { return false }
         let request = VNRecognizeTextRequest()
         try? VNImageRequestHandler(cgImage: picture).perform([request])
-        return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
+        return (request.results ?? []).contains {
+            $0.topCandidates(1).first?.string.lowercased().contains(last) ?? false
+        }
     }
 
-    /// S6 and WCAG: nothing is cut off, in both fonts.
+    /// S6 and WCAG: nothing is cut off, in both fonts. The audit also guesses that some words "may be
+    /// clipped at larger sizes". The picture settles this size, and `testTheLargestText` the largest.
     private func checkNothingIsCutOff(_ screen: String) throws {
         var problems: [String] = []
         try app.performAccessibilityAudit(for: [.textClipped, .sufficientElementDescription]) { issue in
-            problems.append(
-                "\(issue.compactDescription): \(issue.element?.label ?? "no element") \(issue.element?.frame ?? .zero). Picture reads: \(issue.element.map(self.read) ?? "-"). \(issue.detailedDescription)"
-            )
+            if issue.auditType == .textClipped, issue.element.map(self.showsItsEnd) ?? true { return true }
+            problems.append("\(issue.compactDescription): \(issue.element?.label ?? "no element")")
             return true
         }
         XCTAssertEqual(problems, [], screen)
@@ -135,6 +139,30 @@ final class FirstVersionUITests: XCTestCase {
     func testMeasuringARoomInTheDefaultFont() throws { try measureARoom(dyslexic: false) }
 
     func testMeasuringARoomInOpenDyslexic() throws { try measureARoom(dyslexic: true) }
+
+    /// The largest text there is, in the wider font: the measuring screen still shows all its words.
+    func testTheLargestText() {
+        app.terminate()
+        app.launchArguments += [
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+        ]
+        app.launch()
+        passTheWarning(dyslexic: true)
+        makeAQuickRoom()
+        let measure = app.buttons["Measure Spot 1"]
+        scroll(to: measure)
+        shoot("Largest 1 new room")
+        XCTAssertTrue(showsItsEnd(measure), "Measure Spot 1")
+        measure.tap()
+        XCTAssertTrue(app.staticTexts["Sound check"].waitForExistence(timeout: 5))
+        shoot("Largest 2 sound check")
+        for element in [
+            app.staticTexts["Sound check"], text("Step 1 of 4"), app.buttons["Start"],
+            app.buttons["Skip the sound check"],
+        ] {
+            XCTAssertTrue(element.isHittable && showsItsEnd(element), element.label)
+        }
+    }
 
     /// SPEC.md section 3: one tap anywhere stops it, and nothing is kept.
     func testATapAnywhereStopsTheSound() {

@@ -28,16 +28,22 @@ struct MeasureView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text(checking ? "Sound check" : spot.title).font(.heading(.title3)).accessibilityAddTraits(.isHeader)
-                Spacer()
-                if !busy { Button("Close") { dismiss() }.frame(minHeight: 44) }
+            // The title scrolls too: at the largest text sizes it would leave no room for the rest.
+            ScrollView {
+                VStack(spacing: 0) {
+                    HStack {
+                        Text(checking ? "Sound check" : spot.title).font(.heading(.title3)).accessibilityAddTraits(
+                            .isHeader)
+                        Spacer()
+                        if !busy { Button("Close") { dismiss() }.frame(minHeight: 44) }
+                    }
+                    .frame(minHeight: 44)
+                    Text(step).font(.words(.subheadline)).foregroundStyle(Theme.quiet)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    content.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 20)
+                }
             }
-            .frame(minHeight: 44)
-            Text(step).font(.words(.subheadline)).foregroundStyle(Theme.quiet)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            ScrollView { content.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 20) }
-            actions
+            actions.fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: 640)
         .padding()
