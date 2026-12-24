@@ -8,6 +8,11 @@ A TestFlight build is named by its version and build number, like 1.0 (2). Dates
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.0 (12), December 24, 2026
+
+- TestFlight builds are signed once, at the upload, so they don't use up Apple's certificates. ([#4](https://github.com/will-harrison/speaker-placement/pull/4), [D10](decisions/README.md#d10))
 - Added a [privacy policy](PRIVACY.md), and a check that a change to what the app keeps or
   sends updates it. ([#3](https://github.com/will-harrison/speaker-placement/pull/3))
 - The first version, for iPhone and iPad. ([#1](https://github.com/will-harrison/speaker-placement/pull/1), [spec](../SPEC.md))

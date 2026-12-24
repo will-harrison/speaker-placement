@@ -8,6 +8,14 @@ own `NNNN-title.md` in this folder, linked from its entry.
 This repo is public. Leave out names, contact details, device, team and key IDs, server
 names, quotes from chats and open security problems.
 
+### D10
+**TestFlight builds are signed at the upload, not when they're built** · 2026-12-24
+
+Signing is still automatic, and no certificate is stored. Same as ZenAlarm's D42.
+- **Why:** a signed archive makes a new development certificate on every run, and the account
+  has a limit that both apps share. ZenAlarm had already reached it.
+- **Turned down:** revoking old certificates, which has to be repeated every few builds.
+
 ### D9
 **Little Mac time: Linux checks everything it can** · 2026-12-23
 
