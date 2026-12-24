@@ -4,7 +4,7 @@ What each TestFlight build changes, for testers. The next upload sends the top s
 TestFlight's "What to Test", with "What to try" from the [tester guide](TESTER_GUIDE.md).
 Keep it to plain text and "- " lists. The full history is in the [change log](CHANGELOG.md).
 
-## Next build
+## 1.0 (12), December 24, 2026
 
 The first test build. It needs iOS or iPadOS 18 or later.
 - Find the best spot in a room for one speaker: play a soft hiss from each spot and let the phone listen from your seat.

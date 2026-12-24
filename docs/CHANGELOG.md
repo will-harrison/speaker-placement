@@ -8,9 +8,13 @@ A TestFlight build is named by its version and build number, like 1.0 (2). Dates
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.0 (12), December 24, 2026
+
+- TestFlight builds are signed once, at the upload, so they don't use up Apple's certificates. ([#4](https://github.com/will-harrison/speaker-placement/pull/4), [D10](decisions/README.md#d10))
 - Added a [privacy policy](PRIVACY.md), and a check that a change to what the app keeps or
   sends updates it. ([#3](https://github.com/will-harrison/speaker-placement/pull/3))
-- TestFlight builds are signed once, at the upload, so they don't use up Apple's certificates. ([D10](decisions/README.md#d10))
 - The first version, for iPhone and iPad. ([#1](https://github.com/will-harrison/speaker-placement/pull/1), [spec](../SPEC.md))
 - `PlacementCore` makes the test sound, reads the recording, scores spots and suggests places
   in between. It runs on Linux and is tested in simulated rooms. ([D2](decisions/README.md#d2), [D4](decisions/README.md#d4), [D6](decisions/README.md#d6), [D7](decisions/README.md#d7))
