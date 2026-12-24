@@ -49,6 +49,9 @@ names, chat quotes or open security problems. In the pull request that makes the
 - **`docs/TESTER_GUIDE.md`:** update it whenever the change makes any of it wrong. "What to
   try" goes to testers with every build. "About the app" is also the Beta App Description in
   App Store Connect, so say in the pull request when that needs copying.
+- **`docs/PRIVACY.md`:** update it whenever the change alters what the app keeps, hears or
+  sends (STANDARDS.md S12). CI checks this too; if the policy stays true as it is, put
+  `Privacy: no change` on its own line in a commit message.
 - **`docs/decisions/README.md`:** an entry when something was chosen over something else.
 
 If the top section of the change log or build notes has already shipped, first rename it to

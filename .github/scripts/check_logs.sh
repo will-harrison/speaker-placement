@@ -14,5 +14,13 @@ if grep -qE '^ios/' <<< "$changed"; then
     echo "::error::This changes the app but not docs/BUILD_NOTES.md. Update it, or put 'Testers: no change' on its own line in a commit message."
     status=1
   fi
+  # shortcut: it matches words, not meaning, so review still checks that the policy is true.
+  mapfile -t files < <(grep -E '^ios/' <<< "$changed")
+  added=$(git diff --unified=0 HEAD^1 HEAD -- "${files[@]}" | grep -E '^\+([^+]|$)' || true)
+  if grep -qE 'https?://|URLSession|NWConnection|UserDefaults|Codable|UsageDescription|Logger|write\(to' <<< "$added" \
+    && ! grep -qx 'docs/PRIVACY.md' <<< "$changed" && ! grep -qx 'Privacy: no change' <<< "$messages"; then
+    echo "::error::This adds code that may keep or send data, but not docs/PRIVACY.md. Update it, or put 'Privacy: no change' on its own line in a commit message. See STANDARDS.md S12."
+    status=1
+  fi
 fi
 exit $status
