@@ -6,6 +6,13 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- New: run the test from a second iPhone or iPad, and leave the first one at your seat.
+- On the device at your seat, open a spot to measure and tap "Start it from another device". Point the other device's Camera at the code.
+- Both need this build and the same Wi-Fi. iOS asks once whether the app may use your local network: please allow it.
+- If the two lose each other during a test, the sound stops by itself within about 5 seconds.
+
+## 1.0 (18), December 24, 2026
+
 - Fixed: the test could stop with "Something interrupted the test" though the hiss played through.
 - If the sound changed while the hiss played, you now get a result marked "Less certain", with the reason.
 - A spot's page shows how much the sound changed, in dB. If you see "Less certain", please send me that line.

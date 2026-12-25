@@ -135,7 +135,7 @@ public struct Reading: Codable, Equatable, Sendable {
 
 /// Why a measurement was refused.
 public enum Problem: Error, Equatable, CaseIterable, Sendable {
-    case tooQuiet, tooLoud, interrupted, noSpeaker, noMicrophone, speakerLost
+    case tooQuiet, tooLoud, interrupted, noSpeaker, noMicrophone, speakerLost, remoteLost
 
     /// What happened, then what to do.
     public var message: String {
@@ -147,6 +147,8 @@ public enum Problem: Error, Equatable, CaseIterable, Sendable {
         case .noSpeaker: "No speaker is connected. Connect it in Settings, under Bluetooth, then try again."
         case .noMicrophone: "The app can't use the microphone. Allow it in Settings, under Privacy & Security."
         case .speakerLost: "The speaker or microphone disconnected, so the test stopped. Connect it and try again."
+        case .remoteLost:
+            "The other device stopped answering, so the test stopped too. Keep the app open on both, then try again."
         }
     }
 }
