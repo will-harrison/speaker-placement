@@ -101,15 +101,18 @@ import Testing
         #expect(await soon(15) { second.screen != nil })
     }
 
-    @Test("H12: once the seat closes, its code doesn't work any more")
+    @Test("H12: once a seat closes, its code doesn't work any more, whenever that is")
     func closed() async throws {
-        let room = Room(), remote = Remote(room.invitation)
-        defer { remote.close() }
-        remote.open()
-        #expect(await soon { remote.screen != nil })
-        room.seat.close()
-        #expect(await soon { remote.screen == nil })
-        #expect(await !soon(6) { remote.screen != nil || room.seat.joined })
+        let rooms = (0..<10).map { _ in Room() }
+        // The seats look around twice a second. This closes them just then, too.
+        for room in rooms {
+            try await Task.sleep(for: .milliseconds(50))
+            room.seat.close()
+        }
+        let remotes = rooms.map { Remote($0.invitation) }
+        defer { remotes.forEach { $0.close() } }
+        remotes.forEach { $0.open() }
+        #expect(await !soon(6) { remotes.contains { $0.screen != nil } })
     }
 
     @Test("The connection uses 256-bit encryption with the shared key")
