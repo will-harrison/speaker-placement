@@ -43,7 +43,8 @@ import Testing
         let room = Room(), guest = Remote(room.invitation)
         // It knows the seat's name, which anyone on the Wi-Fi can see, but not the key.
         let link = room.invitation.link.absoluteString.dropLast(64) + String(repeating: "0", count: 64)
-        let stranger = Remote(try #require(Invitation(link: try #require(URL(string: String(link))))))
+        let wrongKey = try #require(URL(string: String(link)))
+        let stranger = Remote(try #require(Invitation(link: wrongKey)))
         defer { [room.seat.close, guest.close, stranger.close].forEach { $0() } }
         stranger.open()
         for _ in 0..<12 {
