@@ -29,7 +29,7 @@ struct SettingsView: View {
             }
             Section {
                 Text(
-                    "Sound is analyzed on this device and thrown away. Only the levels are kept, and nothing is ever sent."
+                    "Sound is analyzed on this device and thrown away. Only the levels are kept. Nothing is sent, except scores and names to a second device you connect yourself."
                 )
                 .font(.words(.footnote)).foregroundStyle(Theme.quiet)
             } header: {

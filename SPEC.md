@@ -94,7 +94,7 @@ volume is right, and it is also a gentle first taste of the sound. The volume st
 from then on.
 
 Sound is analyzed on the device and thrown away. Only the resulting levels are saved. The
-app has no network code.
+only network code is the connection to a second device (section 15).
 
 ## 7. What is measured
 
@@ -167,6 +167,24 @@ app has no network code.
 
 - One saved file. If it can't be read, it is kept beside a new one, never saved over.
 
+## 15. A second device
+
+One device stays at the seat and the other starts the test. **(asked)**
+
+- **The seat** plays and listens, exactly as it does alone, so the speaker stays connected to it.
+  "Start it from another device" on the measuring screen shows a code.
+- **The other device** scans the code with its Camera, or gets the link by AirDrop, and opens in
+  this app. It shows what the seat shows. It can skip the sound check, start, stop, try again and
+  pick a spot, and it lists every spot with its score. The seat can stay untouched until all are measured.
+- The warning still comes first on the other device, and its own font setting counts there.
+- The rules for sound don't change: a countdown first, and a tap anywhere on either device stops it.
+- **The one who starts a sound can always stop it.** When the seat hasn't heard from the other
+  device for 4 seconds, a test that one started stops too. Locking or leaving the app counts.
+- Both need the same Wi-Fi. The connection is encrypted with a random key that only the code
+  holds. Closing the measuring screen ends it, and the next visit makes a new one.
+- The other device keeps nothing. Rooms and scores are saved at the seat.
+- Adding, naming and turning spots, the wait and the microphone are set at the seat.
+
 ## The hypotheses
 
 Each claim below came before its code, with the test that would prove it wrong.
@@ -184,11 +202,15 @@ Each claim below came before its code, with the test that would prove it wrong.
 | **H8** | The app's winner sounds best to the person in the seat. | Real: in a blind comparison they prefer the worst-scored spot. | |
 | **H9** | The same spot measured twice scores within 4 points. | Real: it doesn't. Then "too close to call" must widen. | |
 | **H10** | A speaker that changes its own loudness or bass while the hiss plays can still be measured. | Simulated: a change of 0.8 to 1.5 dB per repeat stops the test or moves the score by 1 point, or a bass boost letting go isn't marked. Real: a test in an ordinary room is refused though the hiss played through. | Refusing when the repeats differ by 1.5 dB, as the first test build did. It refused loudness changes that don't matter, and let a hum through that moved the score by 30. |
+| **H11** | A sound started from the other device never keeps playing when that device can no longer stop it. | On a Mac, over a real connection: a device that goes silent is still counted as there after 5 s. In the app: the test goes on after the other device leaves. | Letting the test finish, since it's short. Someone who finds the sound hard would then press Stop and hear it go on. |
+| **H12** | Nobody else on the Wi-Fi can start a sound or see the screen. | On a Mac: a device that knows the seat's name, with another key or none, gets a screen or gets a command through. | A short code to type. It can be guessed by trying them all, unless more code guards against that. |
+| **H13** | Messages over Wi-Fi don't disturb the sound over Bluetooth. | Real: the same spot, started from the seat and from the other device, scores more than 4 points apart or is marked "Less certain". | Apple's peer-to-peer Wi-Fi, which needs no network but makes the radio that Bluetooth shares switch channels. |
 
 ## Later, not in the first version
 
 - Rising sweep as an option, for a louder room.
-- Starting the test from a second phone.
+- The speaker connected to the other device. Then the sound and the listening are on two devices.
+- Adding and turning spots from the other device.
 - EQ applied inside the app, and EQ presets for each streaming service.
 - Photos of spots, haptic cues, sharing a result.
 - A loudness limit in real dB. It needs a calibrated microphone; without one, any number

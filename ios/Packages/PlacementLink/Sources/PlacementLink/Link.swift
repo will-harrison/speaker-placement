@@ -9,10 +9,11 @@ import PlacementCore
 /// TLS stops at version 1.2, which is enough here: the key is 256 random bits, never typed and never
 /// reused, so there is no key exchange for a quantum computer to break (D12).
 @MainActor
-final class Link {
+public final class Link {
     private static let service = "_speakerplace._tcp"
     /// Each end hears from the other every second, so this long without a word means it's gone.
-    private static let patience = Duration.seconds(4)
+    /// The UI tests allow more, because their machine can stand still for seconds.
+    public static var patience = Duration.seconds(4)
 
     private let connection: NWConnection
     private let message: (Data) -> Void
@@ -96,13 +97,13 @@ final class Link {
 /// The end at the seat. It shows its screen to the other device and passes on what that one asks.
 @MainActor
 @Observable
-final class Seat {
-    let invitation: Invitation
+public final class Seat {
+    public let invitation: Invitation
     /// Whether the other device is there now.
-    private(set) var joined = false
+    public private(set) var joined = false
     /// iOS doesn't say why it blocks an app, but this is nearly always the local network permission.
-    private(set) var blocked = false
-    @ObservationIgnored var screen: SeatScreen {
+    public private(set) var blocked = false
+    @ObservationIgnored public var screen: SeatScreen {
         didSet { if screen != oldValue { link?.send(screen) } }
     }
     @ObservationIgnored private let act: (RemoteCommand) -> Void
@@ -112,13 +113,13 @@ final class Seat {
     @ObservationIgnored private var knocking: [Link] = []
     @ObservationIgnored private var watching: Task<Void, Never>?
 
-    init(_ invitation: Invitation, screen: SeatScreen, act: @escaping (RemoteCommand) -> Void) {
+    public init(_ invitation: Invitation, screen: SeatScreen, act: @escaping (RemoteCommand) -> Void) {
         self.invitation = invitation
         self.screen = screen
         self.act = act
     }
 
-    func open() {
+    public func open() {
         guard watching == nil else { return }
         listen()
         watching = Task { [weak self] in
@@ -129,7 +130,7 @@ final class Seat {
         }
     }
 
-    func close() {
+    public func close() {
         watching?.cancel()
         watching = nil
         listener?.cancel()
@@ -200,16 +201,16 @@ final class Seat {
 /// The end that starts the test. It looks for the seat again whenever it loses it.
 @MainActor
 @Observable
-final class Remote {
+public final class Remote {
     /// What the seat shows, or nothing while it's out of reach.
-    private(set) var screen: SeatScreen?
+    public private(set) var screen: SeatScreen?
     @ObservationIgnored private let invitation: Invitation
     @ObservationIgnored private var link: Link?
     @ObservationIgnored private var watching: Task<Void, Never>?
 
-    init(_ invitation: Invitation) { self.invitation = invitation }
+    public init(_ invitation: Invitation) { self.invitation = invitation }
 
-    func open() {
+    public func open() {
         guard watching == nil else { return }
         watching = Task { [weak self] in
             while !Task.isCancelled {
@@ -219,7 +220,7 @@ final class Remote {
         }
     }
 
-    func close() {
+    public func close() {
         watching?.cancel()
         watching = nil
         link?.close()
@@ -227,7 +228,7 @@ final class Remote {
         screen = nil
     }
 
-    func send(_ command: RemoteCommand) { link?.send(command) }
+    public func send(_ command: RemoteCommand) { link?.send(command) }
 
     private func look() {
         if link?.isLost ?? true {

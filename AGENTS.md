@@ -25,13 +25,14 @@ code: `SPEC.md` holds every product rule, and the hypotheses a change must not b
 - Nothing on screen flashes, and nothing moves on its own except the countdown.
 - Never set the hands-free Bluetooth option, and never let the sound fall back to the phone's
   own speaker.
-- Recordings stay in memory and are never written to a file. The app has no network code;
-  adding some needs a decision and a threat model.
+- Recordings stay in memory and are never written to a file or sent. The only network code is
+  `ios/Packages/PlacementLink` (D12); adding more needs a decision and a threat model.
 
 ## Commands
 
 - Core: `swift test -c release -Xswiftc -enable-testing` in `ios/Packages/PlacementCore`.
   Without a Swift install: `docker run --rm -v "$PWD:/p" -w /p swift:6.2` and the same command.
+- Connection: `swift test` in `ios/Packages/PlacementLink`. It needs a Mac, so `ios.yml` runs it.
 - Format: `swift format -i -r ios`, checked with `swift format lint --strict -r ios`.
 - App: `xcodegen generate` and `xcodebuild test` in `ios/` (see `ios.yml`). The pictures from
   the UI tests are in the run's `screenshots` artifact.

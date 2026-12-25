@@ -13,10 +13,12 @@ It plays sound out loud. [What you'll hear](docs/SOUND_GUIDE.md) explains it fir
 |---|---|
 | App | `ios/`: Swift, SwiftUI, iPhone and iPad, iOS 18+ |
 | Measuring and scoring | `ios/Packages/PlacementCore`: plain Swift, tested on Linux in simulated rooms, ready for other platforms |
+| Two devices | `ios/Packages/PlacementLink`: the encrypted connection between them, tested on a Mac |
 | Build | GitHub Actions, no Mac needed |
 | Install | TestFlight |
 
-There are no environment variables. The app has no network code and stores no secrets.
+There are no environment variables, and the app stores no secrets. Its only network code connects two
+devices over the local Wi-Fi.
 
 ## Getting it on your iPhone or iPad
 
@@ -42,6 +44,6 @@ Automatic signing needs at least one registered device on the team.
 ## Known limits
 
 - Whether the winner really sounds best, and whether the same spot scores the same twice, can
-  only be tested with a real speaker in a real room. Those are H7 to H9 in the spec.
+  only be tested with a real speaker in a real room. Those are H7 to H9 and H13 in the spec.
 - The app can't know how loud the room gets.
 - AirPlay speakers aren't supported.

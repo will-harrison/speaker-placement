@@ -1,3 +1,5 @@
+import PlacementCore
+import PlacementLink
 import Vision
 import XCTest
 
@@ -103,6 +105,11 @@ final class FirstVersionUITests: XCTestCase {
         XCTAssertTrue(text("Plays on: Demo speaker").waitForExistence(timeout: 5))
         shoot("\(font) 3 sound check")
         try checkNothingIsCutOff("sound check")
+        tap("Start it from another device")
+        XCTAssertTrue(text("Connect the other device").waitForExistence(timeout: 5))
+        shoot("\(font) 3b another device")
+        try checkNothingIsCutOff("another device")
+        app.navigationBars.buttons["Close"].tap()
         tap("Wait before the sound")
         app.buttons["5 seconds"].tap()
         tap("Start")
@@ -180,6 +187,89 @@ final class FirstVersionUITests: XCTestCase {
         tap("Close")
         XCTAssertTrue(app.buttons["Measure Spot 1"].waitForExistence(timeout: 5))
     }
+
+    private func soon(_ happens: @escaping () -> Bool) -> Bool {
+        let expected = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in happens() }, object: nil)
+        return XCTWaiter().wait(for: [expected], timeout: 20) == .completed
+    }
+
+    /// SPEC.md section 15: the app is at the seat, and this test is the other device.
+    func testAnotherDeviceRunsTheTest() {
+        Link.patience = .seconds(30)
+        let invitation = Invitation(), remote = Remote(invitation)
+        app.terminate()
+        app.launchArguments += ["-invitation", invitation.link.absoluteString]
+        app.launch()
+        passTheWarning()
+        makeAQuickRoom()
+        tap("Measure Spot 1")
+        tap("Skip the sound check")
+        tap("Wait before the sound")
+        app.buttons["5 seconds"].tap()
+        tap("Start it from another device")
+        remote.open()
+        XCTAssertTrue(app.buttons["The other device is connected"].waitForExistence(timeout: 20))
+        XCTAssertTrue(soon { remote.screen?.spots.count == 3 })
+
+        remote.send(.start)
+        XCTAssertTrue(text("You can leave the room now").waitForExistence(timeout: 10))
+        remote.send(.stop)
+        XCTAssertTrue(text("Step 1 of 4").waitForExistence(timeout: 10))
+
+        remote.send(.start)
+        XCTAssertTrue(soon { remote.screen?.step.contains("Step 2") ?? false })
+        remote.close()
+        XCTAssertTrue(text("The other device stopped answering").waitForExistence(timeout: 10))
+        shoot("Seat 1 lost the other device")
+    }
+
+    /// The other way around: this test is at the seat, and the app is the other device.
+    private func useTheOtherDevice(dyslexic: Bool) throws {
+        Link.patience = .seconds(30)
+        let font = dyslexic ? "OpenDyslexic" : "Default"
+        let spots = (1...3).map { SeatScreen.Spot(id: UUID(), title: "Spot \($0)", score: $0 == 1 ? 78 : nil) }
+        let ready = SeatScreen(
+            title: "Spot 2", step: "Step 1 of 4: get ready",
+            lines: ["Put the speaker at Spot 2, facing your seat.", "Plays on: Demo speaker"],
+            presses: [.init("Start", .start)], spots: spots)
+        var asked: [RemoteCommand] = []
+        let seat = Seat(Invitation(), screen: ready) { asked.append($0) }
+        seat.open()
+        defer { seat.close() }
+
+        // The warning still comes first.
+        app.open(seat.invitation.link)
+        passTheWarning(dyslexic: dyslexic)
+        XCTAssertTrue(text("Put the speaker at Spot 2").waitForExistence(timeout: 20))
+        shoot("\(font) 11 other device")
+        try checkNothingIsCutOff("other device")
+        tap("Start")
+        XCTAssertTrue(soon { asked == [.start] }, "\(asked)")
+
+        seat.screen = SeatScreen(
+            title: "Spot 2", step: "Step 4 of 4: playing the hiss", headline: "Playing",
+            lines: ["Tap anywhere to stop the sound."], presses: [.init("Stop", .stop)], busy: true)
+        XCTAssertTrue(text("Tap anywhere to stop the sound").waitForExistence(timeout: 10))
+        shoot("\(font) 12 other device playing")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).tap()
+        XCTAssertTrue(soon { asked == [.start, .stop] }, "\(asked)")
+
+        seat.screen = ready
+        XCTAssertTrue(text("Pick a spot").waitForExistence(timeout: 10))
+        tap("Spot 3")
+        XCTAssertTrue(soon { asked.last == .pick(spots[2].id) }, "\(asked)")
+
+        seat.close()
+        XCTAssertTrue(text("Looking for the device at your seat").waitForExistence(timeout: 10))
+        shoot("\(font) 13 looking")
+        try checkNothingIsCutOff("looking")
+        tap("Close")
+        XCTAssertTrue(app.buttons["Add a room"].waitForExistence(timeout: 5))
+    }
+
+    func testTheOtherDeviceInTheDefaultFont() throws { try useTheOtherDevice(dyslexic: false) }
+
+    func testTheOtherDeviceInOpenDyslexic() throws { try useTheOtherDevice(dyslexic: true) }
 
     /// Settings and the guide open, and the guide has its text.
     func testSettingsAndTheGuide() throws {
