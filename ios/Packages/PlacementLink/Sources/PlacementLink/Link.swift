@@ -123,10 +123,8 @@ public final class Seat {
         guard watching == nil else { return }
         listen()
         watching = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .milliseconds(500))
-                self?.look()
-            }
+            // Ends the moment it's cancelled: one more look would open the listener again.
+            while (try? await Task.sleep(for: .milliseconds(500))) != nil { self?.look() }
         }
     }
 

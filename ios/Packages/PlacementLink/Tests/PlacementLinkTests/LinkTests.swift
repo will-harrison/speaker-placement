@@ -101,6 +101,17 @@ import Testing
         #expect(await soon(15) { second.screen != nil })
     }
 
+    @Test("H12: once the seat closes, its code doesn't work any more")
+    func closed() async throws {
+        let room = Room(), remote = Remote(room.invitation)
+        defer { remote.close() }
+        remote.open()
+        #expect(await soon { remote.screen != nil })
+        room.seat.close()
+        #expect(await soon { remote.screen == nil })
+        #expect(await !soon(6) { remote.screen != nil || room.seat.joined })
+    }
+
     @Test("The connection uses 256-bit encryption with the shared key")
     func strength() async throws {
         let room = Room()

@@ -55,7 +55,8 @@ private struct SpotRow: View {
         HStack {
             Text(spot.title).foregroundStyle(Theme.tint).frame(maxWidth: .infinity, alignment: .leading)
             if let score = spot.score {
-                Text("\(score)").font(.number(.title3, bold: true)).accessibilityLabel("Score \(score) out of 100")
+                Text("\(score)").font(.number(.title3, bold: true))
+                Text("out of 100").font(.words(.footnote)).foregroundStyle(Theme.quiet)
             } else {
                 Text("Not measured").font(.words(.footnote)).foregroundStyle(Theme.quiet)
             }
