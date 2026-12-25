@@ -10,7 +10,5 @@ jobs:
       - run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           cd ios/Packages/PlacementLink
-          cp Sources/PlacementLink/Link.swift /tmp/ && grep -v "guard watching != nil else" /tmp/Link.swift > Sources/PlacementLink/Link.swift
+          cp Sources/PlacementLink/Link.swift /tmp/ && grep -v "guard watching != nil else" /tmp/Link.swift | sed 's/guard watching != nil, /guard /' > Sources/PlacementLink/Link.swift
           for i in 1 2; do swift test --filter closed 2>&1 | grep -E "error|issue|passed|failed" || true; done
-          cp /tmp/Link.swift Sources/PlacementLink/Link.swift; echo FIXED
-          for i in 1 2 3; do swift test 2>&1 | grep -E "error|issue|passed|failed" || true; done
