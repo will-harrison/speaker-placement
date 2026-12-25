@@ -1,0 +1,12 @@
+name: spike
+on: { push: { branches: [two-devices] } }
+permissions: { contents: read }
+jobs:
+  spike:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          cd spike && swift build 2>&1 | tail -40 && (timeout 90 .build/debug/spike || perl -e 'alarm 90; exec ".build/debug/spike"')
