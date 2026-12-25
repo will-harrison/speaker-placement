@@ -28,6 +28,7 @@ public final class Link {
         self.message = message
         connection.stateUpdateHandler = { [weak self] state in
             MainActor.assumeIsolated {
+                print(ContinuousClock.now, "DBG conn", connection, state)
                 switch state {
                 case .ready: ready()
                 case .failed, .cancelled: self?.ended = true
@@ -43,6 +44,7 @@ public final class Link {
         connection.receiveMessage { [weak self] data, _, _, error in
             MainActor.assumeIsolated {
                 guard let self else { return }
+                print(ContinuousClock.now, "DBG recv", data?.count as Any, error as Any)
                 guard let data, error == nil else { return self.ended = true }
                 self.heard = .now
                 self.message(data)
@@ -129,6 +131,7 @@ public final class Seat {
     }
 
     public func close() {
+        print(ContinuousClock.now, "DBG seat close", link as Any, knocking.count)
         watching?.cancel()
         watching = nil
         listener?.cancel()
@@ -152,9 +155,11 @@ public final class Seat {
     }
 
     private func listen() {
+        print(ContinuousClock.now, "DBG listen")
         guard let new = try? Link.listener(invitation) else { return }
         new.stateUpdateHandler = { [weak self, weak new] state in
             MainActor.assumeIsolated {
+                print(ContinuousClock.now, "DBG listener", state)
                 guard let self, self.listener === new else { return }
                 switch state {
                 case .ready: self.blocked = false
@@ -174,6 +179,7 @@ public final class Seat {
     }
 
     private func greet(_ connection: NWConnection) {
+        print(ContinuousClock.now, "DBG greet", connection, "watching", watching != nil, "listener", listener as Any)
         // A few at a time, so a stranger on the Wi-Fi can't fill the memory.
         guard knocking.count < 4 else { return connection.cancel() }
         weak var guest: Link?
