@@ -9,4 +9,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
-          cd ios/Packages/PlacementLink && swift build --build-tests 2>&1 | tail -1; for i in 1 2 3; do swift test 2>&1 | sed -n "/DBG\|✘\|✔\|started/p"; done
+          cd ios/Packages/PlacementLink && swift build --build-tests 2>&1 | tail -1; for i in 1 2 3; do swift test 2>&1 | grep -E "DBG|issue|passed|failed|started" || true; done
