@@ -1,9 +1,10 @@
 # Speaker Placement privacy policy
 
-For Speaker Placement on iPhone and iPad. Last updated December 24, 2026.
+For Speaker Placement on iPhone and iPad. Last updated December 25, 2026.
 
 Speaker Placement collects nothing about you. It has no account, ads, analytics or tracking,
-and no code that sends anything anywhere.
+and nothing it knows ever reaches me or the internet. It talks to one other device only if you
+connect one yourself.
 
 ## What stays on your device
 
@@ -32,7 +33,19 @@ I can't see any of this. If you back up your device, that backup can include it.
 
 ## What leaves your device
 
-Nothing, from the app itself.
+Nothing, unless you connect a second device.
+
+**A second device:** if you tap "Start it from another device" and scan the code, the device at your
+seat sends the other one what its measuring screen says: the names and scores of that room's spots,
+your speaker's name, and how the test is going. The other one sends back the buttons you press.
+- It's needed so you can start a test without touching the device at your seat.
+- It goes straight from one device to the other over your Wi-Fi, encrypted with a key that only the
+  code holds. The sound the microphone hears is never part of it.
+- The other device shows it and keeps none of it. It ends when you close the measuring screen.
+- iOS asks for permission to use your local network. You can take it back in the Settings app, and
+  everything except the second device still works.
+- From the moment the code is shown until you close the measuring screen, the device can be seen on
+  your Wi-Fi under a random name that says nothing about you or it.
 
 **TestFlight:** if you test Speaker Placement through Apple's TestFlight, Apple collects crash
 logs, how the app is used and any feedback you send there, and shares them with me. If I

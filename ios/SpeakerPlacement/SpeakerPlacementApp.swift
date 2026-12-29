@@ -1,3 +1,4 @@
+import PlacementCore
 import SwiftUI
 
 @main
@@ -6,9 +7,17 @@ struct SpeakerPlacementApp: App {
 
     var body: some Scene {
         WindowGroup {
-            NavigationStack {
-                if model.saved.settings.warningRead { RoomsView() } else { WarningView() }
+            SwiftUI.Group {
+                // Nothing comes before the warning, not even another device's invitation.
+                if let invitation = model.invitation, model.saved.settings.warningRead {
+                    RemoteView(invitation).id(invitation.name)
+                } else {
+                    NavigationStack {
+                        if model.saved.settings.warningRead { RoomsView() } else { WarningView() }
+                    }
+                }
             }
+            .onOpenURL { if let invitation = Invitation(link: $0) { model.invitation = invitation } }
             .environment(model)
             .font(.words())
             .foregroundStyle(Theme.text)

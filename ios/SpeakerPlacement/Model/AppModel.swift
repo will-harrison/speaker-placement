@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import PlacementCore
+import PlacementLink
 
 @MainActor
 @Observable
@@ -10,6 +11,8 @@ final class AppModel {
     var saved: Saved { didSet { save() } }
     /// Why the last change couldn't be saved.
     var saveError: String?
+    /// The device at the seat, while this one is the other device.
+    var invitation: Invitation?
 
     /// Plays the test sound and listens. The UI tests put a pretend room in its place.
     let audio: any TestAudio
@@ -19,6 +22,7 @@ final class AppModel {
         #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("-demo") {
                 audio = DemoAudio()
+                Link.patience = .seconds(30)
                 file = nil
                 saved = Saved()
                 return
@@ -38,6 +42,18 @@ final class AppModel {
         } catch {
             saveError = "Your last change couldn't be saved: \(error.localizedDescription)"
         }
+    }
+
+    func newInvitation() -> Invitation {
+        #if DEBUG
+            // The UI tests are the other device, and can't scan a code.
+            if let link = UserDefaults.standard.string(forKey: "invitation").flatMap(URL.init(string:)),
+                let known = Invitation(link: link)
+            {
+                return known
+            }
+        #endif
+        return Invitation()
     }
 
     func room(_ id: UUID) -> Room? { saved.rooms.first { $0.id == id } }

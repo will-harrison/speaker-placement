@@ -8,6 +8,30 @@ own `NNNN-title.md` in this folder, linked from its entry.
 This repo is public. Leave out names, contact details, device, team and key IDs, server
 names, quotes from chats and open security problems.
 
+### D12
+**A second device is a remote control, joined by a code on the seat's screen** · 2026-12-25
+
+The seat sends its screen as words and the other device sends button presses, over the local
+Wi-Fi. This is the app's first network code.
+- **Why:** everything that measures stays on one device, so results are the same with or without
+  the other one, and the speaker stays connected while the other device is carried around.
+- **What could go wrong, and what stops it:**
+  - *A stranger on the Wi-Fi starts a sound or reads the screen:* both ends must hold a random
+    256-bit key, which is only in the code. It's never typed, saved or used twice.
+  - *The link is lost while a sound plays:* the seat stops a test the other device started after
+    4 seconds without a word.
+  - *Someone sends rubbish or floods it:* only six commands exist, each is checked against what is
+    on screen, messages have a size limit, and few connections can wait at once.
+  - *A made-up link opens the app:* it can only make this device show another one's words. It can't
+    play or listen.
+  - *The Wi-Fi shows who has the app:* the name it uses there is random and new each time.
+- **Post-quantum:** AES-256 with a shared key and no key exchange, so there is nothing for a quantum
+  computer to break. Apple supports shared keys only up to TLS 1.2, so there is no forward secrecy.
+  The key is thrown away with the screen, and what it protects is names and scores.
+- **Turned down:** the other device playing the sound, which splits the test over two devices.
+  Multipeer Connectivity, which Apple has deprecated. A server. Apple's peer-to-peer Wi-Fi, which
+  shares the radio with Bluetooth.
+
 ### D11
 **A result that wobbled is given and marked, not refused** · 2026-12-24
 

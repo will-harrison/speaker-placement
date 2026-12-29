@@ -33,6 +33,9 @@ down.
 Tap anywhere on the screen while it plays, and it stops. Bluetooth speakers can take a
 fraction of a second to catch up. Turning the speaker off works too.
 
+If you started it from a second device, a tap on either one stops it. If the two lose each
+other, the sound stops by itself within about 5 seconds.
+
 ## If sound can be hard for you
 
 - Stay in Comfortable mode. It's quieter and comes in slowly.

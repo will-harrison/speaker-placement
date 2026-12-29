@@ -16,6 +16,8 @@ settings:
 packages:
   PlacementCore:
     path: Packages/PlacementCore
+  PlacementLink:
+    path: Packages/PlacementLink
 targets:
   SpeakerPlacement:
     type: application
@@ -27,6 +29,7 @@ targets:
         buildPhase: resources
     dependencies:
       - package: PlacementCore
+      - package: PlacementLink
     info:
       path: SpeakerPlacement/Info.plist
       properties:
@@ -39,6 +42,11 @@ targets:
           [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown,
            UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSMicrophoneUsageDescription: "The app listens to its own test sound from your seat, to find the best place for your speaker. Sound is analyzed on your device, never saved or sent."
+        NSLocalNetworkUsageDescription: "Lets a second device start and stop the test, while this one stays at your seat. Nothing leaves your Wi-Fi."
+        NSBonjourServices: [_speakerplace._tcp]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.willharrison.speakerplacement
+            CFBundleURLSchemes: [speakerplacement]
         ITSAppUsesNonExemptEncryption: false
         UIAppFonts: [Gabarito_400Regular.ttf, Gabarito_600SemiBold.ttf, Montserrat_400Regular.ttf, Inconsolata_400Regular.ttf, Inconsolata_600SemiBold.ttf, OpenDyslexic-Regular.otf, OpenDyslexic-Bold.otf]
     settings:
@@ -52,6 +60,9 @@ targets:
     sources: [SpeakerPlacementUITests]
     dependencies:
       - target: SpeakerPlacement
+      # The tests play the other device, with the app's own connection.
+      - package: PlacementCore
+      - package: PlacementLink
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

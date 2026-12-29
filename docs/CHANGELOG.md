@@ -8,6 +8,12 @@ A TestFlight build is named by its version and build number, like 1.0 (2). Dates
 
 ## Unreleased
 
+- A second device can start and stop the test, while the first one stays at the seat. It joins by
+  scanning a code, over the same Wi-Fi. ([D12](decisions/README.md#d12))
+- The countdown and the score say what they count, and Start isn't shown until a speaker is connected.
+
+## 1.0 (18), December 24, 2026
+
 - A test is no longer stopped when the speaker or the room changes a little while the hiss
   plays. The result is given, and marked "Less certain" if the bass, mids or highs changed.
   ([D11](decisions/README.md#d11))

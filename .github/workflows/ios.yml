@@ -38,11 +38,14 @@ jobs:
     needs: core
     if: github.event_name == 'pull_request' && !github.event.pull_request.draft
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Select newest Xcode
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
+      - name: Test the connection between two devices
+        working-directory: ios/Packages/PlacementLink
+        run: swift test
       - name: Generate Xcode project
         working-directory: ios
         run: brew install xcodegen && xcodegen generate
