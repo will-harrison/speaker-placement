@@ -47,6 +47,13 @@ final class FirstVersionUITests: XCTestCase {
         button.tap()
     }
 
+    /// The slow test machine can miss a tap on a menu that is still opening, which leaves it open.
+    private func waitFiveSeconds() {
+        tap("Wait before the sound")
+        app.buttons["5 seconds"].tap()
+        if !app.buttons["10 seconds"].waitForNonExistence(timeout: 3) { app.buttons["5 seconds"].tap() }
+    }
+
     private func passTheWarning(dyslexic: Bool = false) {
         XCTAssertTrue(text("plays sound out loud").waitForExistence(timeout: 10))
         if dyslexic {
@@ -110,8 +117,7 @@ final class FirstVersionUITests: XCTestCase {
         shoot("\(font) 3b another device")
         try checkNothingIsCutOff("another device")
         app.navigationBars.buttons["Close"].tap()
-        tap("Wait before the sound")
-        app.buttons["5 seconds"].tap()
+        waitFiveSeconds()
         tap("Start")
         XCTAssertTrue(text("You can leave the room now").waitForExistence(timeout: 3))
         shoot("\(font) 4 countdown")
@@ -178,8 +184,7 @@ final class FirstVersionUITests: XCTestCase {
         makeAQuickRoom()
         tap("Measure Spot 1")
         tap("Skip the sound check")
-        tap("Wait before the sound")
-        app.buttons["5 seconds"].tap()
+        waitFiveSeconds()
         tap("Start")
         XCTAssertTrue(text("Tap anywhere to stop the sound").waitForExistence(timeout: 15))
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).tap()
@@ -196,8 +201,7 @@ final class FirstVersionUITests: XCTestCase {
         passTheWarning()
         makeAQuickRoom()
         tap("Measure Spot 1")
-        tap("Wait before the sound")
-        app.buttons["5 seconds"].tap()
+        waitFiveSeconds()
         tap("Start")
         XCTAssertTrue(text("Please keep quiet").waitForExistence(timeout: 15))
         XCTAssertFalse(text("second left").exists)
@@ -227,8 +231,7 @@ final class FirstVersionUITests: XCTestCase {
         makeAQuickRoom()
         tap("Measure Spot 1")
         tap("Skip the sound check")
-        tap("Wait before the sound")
-        app.buttons["5 seconds"].tap()
+        waitFiveSeconds()
         tap("Start it from another device")
         remote.open()
         XCTAssertTrue(app.buttons["The other device is connected"].waitForExistence(timeout: 20))
