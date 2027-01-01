@@ -26,16 +26,15 @@ struct TestRequest: Sendable {
     let calibration: Calibration?
 }
 
-enum Stage { case listening, playing }
-
 @MainActor
 protocol TestAudio {
     /// Takes over the device's sound, so `route` tells the truth. Other apps' music pauses until `close`.
     func open()
     func close()
-    func route(microphone: String?) -> Route
+    /// Throws `Stuck` when the phone doesn't answer.
+    func route(microphone: String?) async throws -> Route
     /// Listens to the quiet room, plays the hiss and measures it. Cancelling the task stops the sound at once.
-    func measure(_ request: TestRequest, stage: (Stage) -> Void) async throws -> Reading
+    func measure(_ request: TestRequest, playing: () -> Void) async throws -> Reading
 }
 
 #if DEBUG
@@ -52,10 +51,12 @@ protocol TestAudio {
             return Route(speaker: "Demo speaker", microphone: own, microphones: [own], volume: 0.4)
         }
 
-        func measure(_ request: TestRequest, stage: (Stage) -> Void) async throws -> Reading {
-            stage(.listening)
+        func measure(_ request: TestRequest, playing: () -> Void) async throws -> Reading {
+            if ProcessInfo.processInfo.arguments.contains("-stuck") {
+                try await away("pretending to be stuck", on: .global()) { _ = sleep(60) }
+            }
             try await Task.sleep(for: .seconds(1))
-            stage(.playing)
+            playing()
             // As long as the real hiss: a slow test machine needs seconds to tap and stop it.
             try await Task.sleep(for: .seconds(8))
             if request.louderLater > 0 { return .demo(bass: 0) }

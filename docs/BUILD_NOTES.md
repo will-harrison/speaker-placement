@@ -6,6 +6,12 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- Fixed: a test could freeze at the end of its countdown. It now starts, or tells you within seconds why it can't.
+- Stop works even while the phone is getting its microphone ready.
+- Please try one test during a phone or voice call. It may refuse to start, but it shouldn't freeze. If you see a message, please send it to me.
+
+## 1.0 (30), December 29, 2026
+
 - New: run the test from a second iPhone or iPad, and leave the first one at your seat.
 - On the device at your seat, open a spot to measure and tap "Start it from another device". Point the other device's Camera at the code.
 - Both need this build and the same Wi-Fi. iOS asks once whether the app may use your local network: please allow it.
