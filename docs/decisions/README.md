@@ -8,6 +8,20 @@ own `NNNN-title.md` in this folder, linked from its entry.
 This repo is public. Leave out names, contact details, device, team and key IDs, server
 names, quotes from chats and open security problems.
 
+### D13
+**The app never waits for the phone's sound system without a limit** · 2027-01-01
+
+A sound check froze on the last second of its countdown. Turning on the microphone and speaker ran
+on the same thread as the screen, with no time limit. Now it runs on its own, each step has 5
+seconds, and Stop doesn't wait for it.
+- **Why:** which call got stuck, and why, isn't proven. A call in another app may have held the
+  microphone. A limit on every step covers the causes nobody has thought of, and the message
+  names the step, so the next report says which one it was.
+- **What could go wrong, and what stops it:** a stuck start that gets through after Stop could
+  play by surprise. So a stopped test can't start anything, and a start that was already under way
+  is stopped the moment it gets through.
+- **Turned down:** one limit around the whole test. Stop would still have been frozen.
+
 ### D12
 **A second device is a remote control, joined by a code on the seat's screen** · 2026-12-25
 

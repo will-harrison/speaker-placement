@@ -8,8 +8,14 @@ A TestFlight build is named by its version and build number, like 1.0 (2). Dates
 
 ## Unreleased
 
+- A test that can't get the microphone and speaker ends by itself and says what to do. Before, it
+  could freeze on the last second of the countdown, and Stop could freeze with it. ([D13](decisions/README.md#d13))
+- The countdown ends with "1 second left".
+
+## 1.0 (30), December 29, 2026
+
 - A second device can start and stop the test, while the first one stays at the seat. It joins by
-  scanning a code, over the same Wi-Fi. ([D12](decisions/README.md#d12))
+  scanning a code, over the same Wi-Fi. ([#6](https://github.com/will-harrison/speaker-placement/pull/6), [D12](decisions/README.md#d12))
 - The countdown and the score say what they count, and Start isn't shown until a speaker is connected.
 
 ## 1.0 (18), December 24, 2026
