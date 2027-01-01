@@ -37,7 +37,7 @@ struct SettingsView: View {
             }
         }
         .screen("Settings")
-        .onAppear { route = model.audio.route(microphone: model.saved.settings.microphone) }
+        .task { await look() }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.plainText, .text, .data]) { load($0) }
         .alert(
             "That file can't be used",
@@ -56,7 +56,7 @@ struct SettingsView: View {
                     title: mic.name, note: note(mic), picked: mic.id == route.microphone?.id
                 ) {
                     model.saved.settings.microphone = mic.builtIn ? nil : mic.id
-                    route = model.audio.route(microphone: model.saved.settings.microphone)
+                    Task { await look() }
                 }
             }
             if let mic = route.microphone, !mic.builtIn {
@@ -70,6 +70,10 @@ struct SettingsView: View {
             )
             .font(.words(.footnote))
         }
+    }
+
+    private func look() async {
+        if let now = try? await model.audio.route(microphone: model.saved.settings.microphone) { route = now }
     }
 
     private func note(_ mic: Microphone) -> String {

@@ -10,6 +10,9 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 - With two, tap "This one stays at my seat" on one device. It shows a code. Point the other device's Camera at it.
 - The two stay connected while you go from room to room. Both need this build and the same Wi-Fi.
 - Could you connect them without help? If not, please tell me where you got stuck.
+- Fixed: a test could freeze at the end of its countdown. It now starts, or tells you within seconds why it can't.
+- Stop works even while the phone is getting its microphone ready.
+- Please try one test during a phone or voice call. It may refuse to start, but it shouldn't freeze. If you see a message, please send it to me.
 
 ## 1.0 (30), December 29, 2026
 

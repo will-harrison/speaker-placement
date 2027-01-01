@@ -5,7 +5,7 @@ import SwiftUI
 /// One measurement, from getting ready to the result. Every step keeps the same places on the screen.
 struct MeasureView: View {
     private enum Phase: Equatable {
-        case ready, waiting(Int), listening, playing, checked, failed(Problem), done
+        case ready, waiting(Int), listening, playing, checked, failed(String), done
     }
 
     @Environment(AppModel.self) private var model
@@ -17,7 +17,10 @@ struct MeasureView: View {
     @State private var checking = false
     @State private var phase = Phase.ready
     @State private var running: Task<Void, Never>?
-    @State private var route = Route()
+    /// What is connected, once the phone has said so.
+    @State private var route: Route?
+    /// Shown until then.
+    @State private var looking = "Looking for your speaker."
     /// Started from the other device, so it stops when that one can't stop it any more.
     @State private var startedAway = false
     /// Why the running test was stopped, when nobody asked for it.
@@ -62,7 +65,7 @@ struct MeasureView: View {
         .task {
             // Speakers connect and volumes change while this screen is open.
             while !Task.isCancelled {
-                if !busy { route = model.audio.route(microphone: settings.microphone) }
+                if !busy { await look() }
                 try? await Task.sleep(for: .seconds(1))
             }
         }
@@ -76,12 +79,12 @@ struct MeasureView: View {
         case .ready:
             screen.step = "Step 1 of 4: get ready"
             screen.lines = [instruction, plays] + (loud.map { [$0] } ?? []) + [afterStart]
-            if route.speaker != nil { screen.presses = [.init("Start", .start)] }
+            if route?.speaker != nil { screen.presses = [.init("Start", .start)] }
             if checking { screen.presses.append(.init("Skip the sound check", .skipCheck)) }
         case .waiting(let seconds):
             screen.step = "Step 2 of 4: time to get away"
             screen.number = seconds
-            screen.unit = "seconds left"
+            screen.unit = seconds == 1 ? "second left" : "seconds left"
             screen.lines = ["The hiss starts after this. You can leave the room now.", "Tap anywhere to stop."]
         case .listening:
             screen.step = "Step 3 of 4: listening to the quiet room"
@@ -98,9 +101,9 @@ struct MeasureView: View {
                 "Leave the volume and the speaker's sound settings as they are from here on. The real test is about twice as loud as this."
             ]
             screen.presses = [.init("Continue", .ready)]
-        case .failed(let problem):
+        case .failed(let message):
             screen.step = "Stopped"
-            screen.lines = [problem.message]
+            screen.lines = [message]
             screen.presses = [.init("Try again", .ready)]
         case .done:
             screen.step = "Finished"
@@ -127,9 +130,13 @@ struct MeasureView: View {
             ? "First, the same hiss at half the loudness. It shows whether your volume is right, and what the sound is like."
             : "Put the speaker at \(spot.name), \(spot.angle.words)."
     }
-    private var plays: String { route.speaker.map { "Plays on: \($0)" } ?? Problem.noSpeaker.message }
+    private var plays: String {
+        guard let route else { return looking }
+        return route.speaker.map { "Plays on: \($0)" } ?? Problem.noSpeaker.message
+    }
     private var loud: String? {
-        route.volume > 0.6
+        guard let route else { return nil }
+        return route.volume > 0.6
             ? "Your volume is high, at \(Int(route.volume * 100))%. Turn it down to half before you start." : nil
     }
     private var afterStart: String {
@@ -147,20 +154,20 @@ struct MeasureView: View {
             }
             VStack(alignment: .leading, spacing: 10) {
                 Label(plays, systemImage: "hifispeaker")
-                    .foregroundStyle(route.speaker == nil ? Theme.stop : Theme.text)
-                if route.speaker != nil {
+                    .foregroundStyle(route != nil && route?.speaker == nil ? Theme.stop : Theme.text)
+                if route?.speaker != nil {
                     Text("Make sure that's a speaker, not headphones or earbuds.").font(.words(.footnote))
                         .foregroundStyle(Theme.quiet)
                 }
                 Menu {
-                    ForEach(route.microphones) { mic in
+                    ForEach(route?.microphones ?? []) { mic in
                         Button(mic.name) {
                             model.saved.settings.microphone = mic.builtIn ? nil : mic.id
-                            route = model.audio.route(microphone: settings.microphone)
+                            Task { await look() }
                         }
                     }
                 } label: {
-                    Label("Listens with: \(route.microphone?.name ?? "this device")", systemImage: "mic").frame(
+                    Label("Listens with: \(route?.microphone?.name ?? "this device")", systemImage: "mic").frame(
                         minHeight: 44)
                 }
                 if let loud { Label(loud, systemImage: "speaker.wave.3") }
@@ -189,7 +196,7 @@ struct MeasureView: View {
     private func perform(_ command: RemoteCommand, away: Bool = false) {
         switch command {
         case .stop: stop()
-        case .start where phase == .ready && !busy && route.speaker != nil:
+        case .start where phase == .ready && !busy && route?.speaker != nil:
             startedAway = away
             start()
         case .skipCheck where phase == .ready && !busy: checking = false
@@ -204,12 +211,21 @@ struct MeasureView: View {
         }
     }
 
+    private func look() async {
+        do {
+            route = try await model.audio.route(microphone: settings.microphone)
+        } catch let stuck as Stuck {
+            route = nil
+            looking = stuck.message
+        } catch {}
+    }
+
     private func start() {
         let checking = checking
         let request = TestRequest(
             level: settings.level - (checking ? 10 : 0), fadeIn: settings.fadeIn, louderLater: checking ? 10 : 0,
-            microphone: settings.microphone, calibration: route.microphone.flatMap { settings.calibrations[$0.name] })
-        let microphone = route.microphone?.name ?? "This device"
+            microphone: settings.microphone, calibration: route?.microphone.flatMap { settings.calibrations[$0.name] })
+        let microphone = route?.microphone?.name ?? "This device"
         let wait = settings.wait
         running = Task {
             defer { running = nil }
@@ -218,9 +234,8 @@ struct MeasureView: View {
                     phase = .waiting(left)
                     try await Task.sleep(for: .seconds(1))
                 }
-                let reading = try await model.audio.measure(request) {
-                    phase = $0 == .listening ? .listening : .playing
-                }
+                phase = .listening
+                let reading = try await model.audio.measure(request) { phase = .playing }
                 try Task.checkCancellation()
                 if checking {
                     phase = .checked
@@ -229,12 +244,14 @@ struct MeasureView: View {
                     phase = .done
                 }
             } catch let problem as Problem {
-                phase = .failed(problem)
+                phase = .failed(problem.message)
+            } catch let stuck as Stuck {
+                phase = .failed(stuck.message)
             } catch is CancellationError {
-                phase = stoppedBy.map(Phase.failed) ?? .ready
+                phase = stoppedBy.map { .failed($0.message) } ?? .ready
                 stoppedBy = nil
             } catch {
-                phase = .failed(.interrupted)
+                phase = .failed(Problem.interrupted.message)
             }
         }
     }

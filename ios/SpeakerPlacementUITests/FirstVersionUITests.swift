@@ -214,6 +214,29 @@ final class FirstVersionUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Measure Spot 1"].waitForExistence(timeout: 5))
     }
 
+    /// H14: while the phone's sound system is stuck, Stop works, and the app gives up by itself.
+    func testAStuckPhoneNeverHoldsTheApp() {
+        app.terminate()
+        app.launchArguments += ["-stuck"]
+        app.launch()
+        passTheWarning()
+        makeAQuickRoom()
+        tap("Measure Spot 1")
+        tap("Wait before the sound")
+        app.buttons["5 seconds"].tap()
+        tap("Start")
+        XCTAssertTrue(text("Please keep quiet").waitForExistence(timeout: 15))
+        XCTAssertFalse(text("second left").exists)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 4))
+
+        tap("Start")
+        XCTAssertTrue(text("end that and try again").waitForExistence(timeout: 20))
+        shoot("Stuck")
+        tap("Try again")
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+    }
+
     private func soon(_ happens: @escaping () -> Bool) -> Bool {
         let expected = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in happens() }, object: nil)
         return XCTWaiter().wait(for: [expected], timeout: 20) == .completed

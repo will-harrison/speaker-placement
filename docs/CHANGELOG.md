@@ -9,7 +9,10 @@ A TestFlight build is named by its version and build number, like 1.0 (2). Dates
 ## Unreleased
 
 - One device or two is the first choice on the main screen, and each device says what to do next.
-  The connection lasts from room to room. ([D13](decisions/README.md#d13))
+  The connection lasts from room to room. ([D14](decisions/README.md#d14))
+- A test that can't get the microphone and speaker ends by itself and says what to do. Before, it
+  could freeze on the last second of the countdown, and Stop could freeze with it. ([D13](decisions/README.md#d13))
+- The countdown ends with "1 second left".
 
 ## 1.0 (30), December 29, 2026
 
