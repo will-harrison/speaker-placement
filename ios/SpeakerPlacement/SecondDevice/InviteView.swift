@@ -42,7 +42,7 @@ struct InviteView: View {
                     .font(.words(.footnote))
                 }
             }
-            .screen("This one stays at my seat")
+            .screen("At my seat")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() }.font(.words()) }
             }

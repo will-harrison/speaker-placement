@@ -18,7 +18,7 @@ struct JoinView: View {
                     Heading("Connect to the device at your seat")
                 }
             }
-            .screen("This one starts the test")
+            .screen("Starts the test")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() }.font(.words()) }
             }

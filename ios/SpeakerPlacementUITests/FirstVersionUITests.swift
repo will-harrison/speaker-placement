@@ -82,6 +82,16 @@ final class FirstVersionUITests: XCTestCase {
         }
     }
 
+    /// A button can be tapped while its last line is still below the edge, so this scrolls on until it shows.
+    private func scrollsToItsEnd(_ element: XCUIElement) -> Bool {
+        scroll(to: element)
+        for _ in 0..<3 {
+            if showsItsEnd(element) { return true }
+            app.swipeUp(velocity: .slow)
+        }
+        return showsItsEnd(element)
+    }
+
     /// S6 and WCAG: nothing is cut off, in both fonts. The audit also guesses that some words "may be
     /// clipped at larger sizes". The picture settles this size, and `testTheLargestText` the largest.
     private func checkNothingIsCutOff(_ screen: String) throws {
@@ -178,8 +188,7 @@ final class FirstVersionUITests: XCTestCase {
         passTheWarning(dyslexic: true)
         tap("Two devices")
         for choice in ["This one stays at my seat", "This one starts the test"] {
-            scroll(to: app.buttons[choice])
-            XCTAssertTrue(showsItsEnd(app.buttons[choice]), choice)
+            XCTAssertTrue(scrollsToItsEnd(app.buttons[choice]), choice)
         }
         shoot("Largest 0 two devices")
         makeAQuickRoom()
@@ -190,11 +199,11 @@ final class FirstVersionUITests: XCTestCase {
         measure.tap()
         XCTAssertTrue(app.staticTexts["Sound check"].waitForExistence(timeout: 5))
         shoot("Largest 2 sound check")
-        let skip = app.buttons["Skip the sound check"]
-        for element in [app.staticTexts["Sound check"], text("Step 1 of 4"), app.buttons["Start"], skip] {
-            if element == skip { scroll(to: skip) }
+        for element in [app.staticTexts["Sound check"], text("Step 1 of 4"), app.buttons["Start"]] {
             XCTAssertTrue(element.isHittable && showsItsEnd(element), "\(element.label) \(element.frame)")
         }
+        let skip = app.buttons["Skip the sound check"]
+        XCTAssertTrue(scrollsToItsEnd(skip), "\(skip.frame)")
         shoot("Largest 3 skip")
     }
 
