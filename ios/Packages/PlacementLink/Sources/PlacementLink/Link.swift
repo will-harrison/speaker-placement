@@ -106,14 +106,15 @@ public final class Seat {
     @ObservationIgnored public var screen: SeatScreen {
         didSet { if screen != oldValue { link?.send(screen) } }
     }
-    @ObservationIgnored private let act: (RemoteCommand) -> Void
+    /// Does what the other device asks. Nothing, while there is no test to start or stop.
+    @ObservationIgnored public var act: ((RemoteCommand) -> Void)?
     @ObservationIgnored private var listener: NWListener?
     @ObservationIgnored private var link: Link?
     /// Connected, but they haven't shown the key yet.
     @ObservationIgnored private var knocking: [Link] = []
     @ObservationIgnored private var watching: Task<Void, Never>?
 
-    public init(_ invitation: Invitation, screen: SeatScreen, act: @escaping (RemoteCommand) -> Void) {
+    public init(_ invitation: Invitation, screen: SeatScreen, act: ((RemoteCommand) -> Void)? = nil) {
         self.invitation = invitation
         self.screen = screen
         self.act = act
@@ -192,7 +193,7 @@ public final class Seat {
             guard let self, let guest, self.link === guest,
                 let command = try? JSONDecoder().decode(RemoteCommand.self, from: data)
             else { return }
-            if command != .alive { self.act(command) }
+            if command != .alive { self.act?(command) }
             guest.send(self.screen)
         }
         guest = new

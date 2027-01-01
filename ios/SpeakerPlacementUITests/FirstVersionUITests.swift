@@ -65,7 +65,9 @@ final class FirstVersionUITests: XCTestCase {
         name.typeText("Living room\n")
         tap("Quick, 3 spots")
         tap("Create room")
-        app.staticTexts["Living room"].firstMatch.tap()
+        let room = app.staticTexts["Living room"].firstMatch
+        scroll(to: room)
+        room.tap()
     }
 
     /// Whether the element's last word shows in a picture of it. Cut-off text loses its end first.
@@ -92,11 +94,34 @@ final class FirstVersionUITests: XCTestCase {
         XCTAssertEqual(problems, [], screen)
     }
 
+    /// SPEC.md section 15: one device or two is the first choice, and each answer says what to do next.
+    private func chooseDevices(_ font: String) throws {
+        XCTAssertTrue(text("How many devices are you using?").waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["This one stays at my seat"].exists)
+        tap("Two devices")
+        XCTAssertTrue(app.buttons["This one stays at my seat"].waitForExistence(timeout: 5))
+        shoot("\(font) 1b two devices")
+        try checkNothingIsCutOff("two devices")
+        for (choice, words) in [
+            ("This one starts the test", "Connect to the device at your seat"),
+            ("This one stays at my seat", "Connect the other device"),
+        ] {
+            tap(choice)
+            XCTAssertTrue(text(words).waitForExistence(timeout: 5))
+            shoot("\(font) 1c \(choice)")
+            try checkNothingIsCutOff(choice)
+            app.navigationBars.buttons["Close"].tap()
+        }
+        tap("One device")
+        XCTAssertTrue(app.buttons["This one stays at my seat"].waitForNonExistence(timeout: 5))
+    }
+
     /// The whole way through, in both fonts.
     private func measureARoom(dyslexic: Bool) throws {
         let font = dyslexic ? "OpenDyslexic" : "Default"
         shoot("\(font) 1 warning")
         passTheWarning(dyslexic: dyslexic)
+        try chooseDevices(font)
         makeAQuickRoom()
         shoot("\(font) 2 new room")
         try checkNothingIsCutOff("new room")
@@ -105,11 +130,6 @@ final class FirstVersionUITests: XCTestCase {
         XCTAssertTrue(text("Plays on: Demo speaker").waitForExistence(timeout: 5))
         shoot("\(font) 3 sound check")
         try checkNothingIsCutOff("sound check")
-        tap("Start it from another device")
-        XCTAssertTrue(text("Connect the other device").waitForExistence(timeout: 5))
-        shoot("\(font) 3b another device")
-        try checkNothingIsCutOff("another device")
-        app.navigationBars.buttons["Close"].tap()
         tap("Wait before the sound")
         app.buttons["5 seconds"].tap()
         tap("Start")
@@ -156,6 +176,12 @@ final class FirstVersionUITests: XCTestCase {
         ]
         app.launch()
         passTheWarning(dyslexic: true)
+        tap("Two devices")
+        for choice in ["This one stays at my seat", "This one starts the test"] {
+            scroll(to: app.buttons[choice])
+            XCTAssertTrue(showsItsEnd(app.buttons[choice]), choice)
+        }
+        shoot("Largest 0 two devices")
         makeAQuickRoom()
         let measure = app.buttons["Measure Spot 1"]
         scroll(to: measure)
@@ -201,14 +227,16 @@ final class FirstVersionUITests: XCTestCase {
         app.launchArguments += ["-invitation", invitation.link.absoluteString]
         app.launch()
         passTheWarning()
+        tap("Two devices")
+        tap("This one stays at my seat")
+        remote.open()
+        XCTAssertTrue(text("The other device is connected").waitForExistence(timeout: 20))
+        XCTAssertTrue(soon { remote.screen?.step == "No test open yet" })
         makeAQuickRoom()
         tap("Measure Spot 1")
         tap("Skip the sound check")
         tap("Wait before the sound")
         app.buttons["5 seconds"].tap()
-        tap("Start it from another device")
-        remote.open()
-        XCTAssertTrue(app.buttons["The other device is connected"].waitForExistence(timeout: 20))
         XCTAssertTrue(soon { remote.screen?.spots.count == 3 })
 
         remote.send(.start)
@@ -221,6 +249,15 @@ final class FirstVersionUITests: XCTestCase {
         remote.close()
         XCTAssertTrue(text("The other device stopped answering").waitForExistence(timeout: 10))
         shoot("Seat 1 lost the other device")
+
+        // The same code still works for the next test, until one device is picked again.
+        remote.open()
+        XCTAssertTrue(soon { remote.screen?.step == "Stopped" })
+        tap("Close")
+        XCTAssertTrue(soon { remote.screen?.step == "No test open yet" })
+        app.navigationBars.buttons.firstMatch.tap()
+        tap("One device")
+        XCTAssertTrue(soon { remote.screen == nil })
     }
 
     /// The other way around: this test is at the seat, and the app is the other device.

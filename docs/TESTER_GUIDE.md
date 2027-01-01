@@ -32,7 +32,8 @@ Please take pets out of the room first, and don't use headphones.
 
 With a second iPhone or iPad on the same Wi-Fi:
 
-- Start a test from it. Could you do every spot without touching the device at your seat?
+- Pick Two devices on the main screen and connect them. Could you do it without help?
+- Start a test from the second one. Could you do every spot without touching the device at your seat?
 - Tap its screen while the hiss plays. Did it stop right away?
 - Measure one spot from each device. Are the two scores within about 4 points?
 - Lock it while the hiss plays. Did the sound stop within about 5 seconds?

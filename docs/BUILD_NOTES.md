@@ -6,6 +6,13 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- The main screen now starts with one question: are you using one device or two?
+- With two, tap "This one stays at my seat" on one device. It shows a code. Point the other device's Camera at it.
+- The two stay connected while you go from room to room. Both need this build and the same Wi-Fi.
+- Could you connect them without help? If not, please tell me where you got stuck.
+
+## 1.0 (30), December 29, 2026
+
 - New: run the test from a second iPhone or iPad, and leave the first one at your seat.
 - On the device at your seat, open a spot to measure and tap "Start it from another device". Point the other device's Camera at the code.
 - Both need this build and the same Wi-Fi. iOS asks once whether the app may use your local network: please allow it.

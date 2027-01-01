@@ -38,6 +38,29 @@ import Testing
         #expect(await soon { remote.screen?.lines.count == 500 })
     }
 
+    @Test("Between tests the other device's presses do nothing, then or later")
+    func between() async throws {
+        let seat = Seat(Invitation(), screen: SeatScreen(title: "Waiting", step: ""))
+        let remote = Remote(seat.invitation)
+        defer { [seat.close, remote.close].forEach { $0() } }
+        seat.open()
+        remote.open()
+        #expect(await soon { seat.joined && remote.screen?.title == "Waiting" })
+        remote.send(.start)
+        try await Task.sleep(for: .milliseconds(500))
+        var asked: [RemoteCommand] = []
+        seat.act = { asked.append($0) }
+        seat.screen.title = "Spot 1"
+        #expect(await soon { remote.screen?.title == "Spot 1" })
+        #expect(asked.isEmpty)
+        remote.send(.start)
+        #expect(await soon { asked == [.start] })
+        seat.act = nil
+        remote.send(.stop)
+        try await Task.sleep(for: .milliseconds(500))
+        #expect(asked == [.start])
+    }
+
     @Test("H12: a device with another key sees nothing and can't do anything")
     func stranger() async throws {
         let room = Room(), guest = Remote(room.invitation)

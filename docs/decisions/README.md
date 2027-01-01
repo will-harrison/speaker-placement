@@ -8,6 +8,18 @@ own `NNNN-title.md` in this folder, linked from its entry.
 This repo is public. Leave out names, contact details, device, team and key IDs, server
 names, quotes from chats and open security problems.
 
+### D13
+**One device or two is the first choice on the main screen** · 2027-01-01
+
+With two, each device says whether it stays at the seat or starts the test. The connection now
+belongs to the app, not to the measuring screen, and ends when one device is picked again.
+- **Why:** the button was at the bottom of the measuring screen, and nobody found it. The device that
+  starts the test had nothing in the app that said how to join.
+- **What it changes for safety:** a connected device stays connected between rooms. It still can't
+  start a sound unless a spot's measuring screen is open at the seat, and the countdown still comes first.
+- **Turned down:** a question on every launch, which is one more step for everyone with one device.
+  Scanning the code inside the app, which needs permission to use the camera. The Camera app does it without.
+
 ### D12
 **A second device is a remote control, joined by a code on the seat's screen** · 2026-12-25
 

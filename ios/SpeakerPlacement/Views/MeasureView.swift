@@ -18,9 +18,6 @@ struct MeasureView: View {
     @State private var phase = Phase.ready
     @State private var running: Task<Void, Never>?
     @State private var route = Route()
-    /// Set while another device can start the test.
-    @State private var seat: Seat?
-    @State private var inviting = false
     /// Started from the other device, so it stops when that one can't stop it any more.
     @State private var startedAway = false
     /// Why the running test was stopped, when nobody asked for it.
@@ -33,6 +30,7 @@ struct MeasureView: View {
 
     private var settings: AppSettings { model.saved.settings }
     private var busy: Bool { running != nil }
+    private var seat: Seat? { model.seat }
 
     var body: some View {
         StepScreen(screen: screen, close: { dismiss() }, press: { perform($0) }) {
@@ -46,19 +44,21 @@ struct MeasureView: View {
             checking = model.room(room)?.measured.isEmpty ?? false
             UIApplication.shared.isIdleTimerDisabled = true
             model.audio.open()
+            seat?.act = { perform($0, away: true) }
+            seat?.screen = screen
         }
         .onDisappear {
             stop()
-            seat?.close()
+            seat?.act = nil
+            seat?.screen = AppModel.noTest
             UIApplication.shared.isIdleTimerDisabled = false
             model.audio.close()
         }
         .onChange(of: scenePhase) { _, now in if now == .background { stop() } }
         .onChange(of: screen) { _, now in seat?.screen = now }
         .onChange(of: seat?.joined) { _, joined in
-            if joined == true { inviting = false } else if busy, startedAway { stop(.remoteLost) }
+            if joined != true, busy, startedAway { stop(.remoteLost) }
         }
-        .sheet(isPresented: $inviting) { if let seat { InviteView(seat: seat) } }
         .task {
             // Speakers connect and volumes change while this screen is open.
             while !Task.isCancelled {
@@ -176,17 +176,13 @@ struct MeasureView: View {
             .frame(minHeight: 44)
             .accessibilityLabel("Wait before the sound")
             Text(afterStart)
-            Button(seat?.joined == true ? "The other device is connected" : "Start it from another device") { invite() }
-                .frame(minHeight: 44)
+            if let seat {
+                Text(
+                    seat.joined
+                        ? "The other device is connected, and can start this too."
+                        : "The other device isn't connected. Its code is on the main screen.")
+            }
         }
-    }
-
-    private func invite() {
-        if seat == nil {
-            seat = Seat(model.newInvitation(), screen: screen) { perform($0, away: true) }
-            seat?.open()
-        }
-        inviting = true
     }
 
     /// The other device's presses arrive late or twice, so each is checked against what is on now.
@@ -195,7 +191,6 @@ struct MeasureView: View {
         case .stop: stop()
         case .start where phase == .ready && !busy && route.speaker != nil:
             startedAway = away
-            inviting = false
             start()
         case .skipCheck where phase == .ready && !busy: checking = false
         case .ready where !busy:

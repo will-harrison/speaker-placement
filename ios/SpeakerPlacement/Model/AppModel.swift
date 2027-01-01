@@ -11,8 +11,12 @@ final class AppModel {
     var saved: Saved { didSet { save() } }
     /// Why the last change couldn't be saved.
     var saveError: String?
+    /// The first choice on the main screen. Going back to one device ends the connection.
+    var twoDevices = false { didSet { if !twoDevices { leaveSeat() } } }
+    /// Set while this is the device at the seat and another one can start the test.
+    private(set) var seat: Seat?
     /// The device at the seat, while this one is the other device.
-    var invitation: Invitation?
+    var invitation: Invitation? { didSet { if invitation != nil { leaveSeat() } } }
 
     /// Plays the test sound and listens. The UI tests put a pretend room in its place.
     let audio: any TestAudio
@@ -44,7 +48,26 @@ final class AppModel {
         }
     }
 
-    func newInvitation() -> Invitation {
+    /// What the other device shows while no test is open at the seat.
+    static let noTest = SeatScreen(
+        title: "Connected", step: "No test open yet",
+        lines: [
+            "On the device at your seat, open a room and tap the button to measure a spot.",
+            "Then you can start every test from here.",
+        ])
+
+    func takeSeat() {
+        guard seat == nil else { return }
+        seat = Seat(newInvitation(), screen: Self.noTest)
+        seat?.open()
+    }
+
+    private func leaveSeat() {
+        seat?.close()
+        seat = nil
+    }
+
+    private func newInvitation() -> Invitation {
         #if DEBUG
             // The UI tests are the other device, and can't scan a code.
             if let link = UserDefaults.standard.string(forKey: "invitation").flatMap(URL.init(string:)),

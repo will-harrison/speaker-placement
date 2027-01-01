@@ -5,9 +5,12 @@ struct RoomsView: View {
     @Environment(AppModel.self) private var model
     @State private var adding = false
     @State private var name = ""
+    @State private var inviting = false
+    @State private var joining = false
 
     var body: some View {
         List {
+            devices
             Section {
                 ForEach(model.saved.rooms) { room in
                     NavigationLink {
@@ -21,6 +24,8 @@ struct RoomsView: View {
                 }
                 .onDelete { model.saved.rooms.remove(atOffsets: $0) }
                 RowButton(title: "Add a room", symbol: "plus") { adding = true }
+            } header: {
+                Heading("Your rooms")
             } footer: {
                 if model.saved.rooms.isEmpty {
                     Text(
@@ -30,7 +35,7 @@ struct RoomsView: View {
                 }
             }
         }
-        .screen("Rooms")
+        .screen("Speaker Placement")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink {
@@ -41,11 +46,44 @@ struct RoomsView: View {
                 .accessibilityLabel("Settings")
             }
         }
+        .sheet(isPresented: $inviting) { if let seat = model.seat { InviteView(seat: seat) } }
+        .sheet(isPresented: $joining) { JoinView() }
+        .onChange(of: model.seat?.joined) { _, joined in if joined == true { inviting = false } }
         .sheet(isPresented: $adding) {
             NewRoomView(name: $name) { count in
                 model.saved.rooms.append(Room(name: name.trimmingCharacters(in: .whitespaces), spotCount: count))
                 adding = false
                 name = ""
+            }
+        }
+    }
+
+    /// The first choice: one device or two (SPEC.md, section 15).
+    @ViewBuilder private var devices: some View {
+        Section {
+            ChoiceRow(title: "One device", note: "It stays at your seat and does everything", picked: !model.twoDevices)
+            {
+                model.twoDevices = false
+            }
+            ChoiceRow(
+                title: "Two devices", note: "One stays at your seat, and you start each test from the other",
+                picked: model.twoDevices
+            ) { model.twoDevices = true }
+        } header: {
+            Heading("How many devices are you using?")
+        }
+        if model.twoDevices {
+            Section {
+                if model.seat?.joined == true {
+                    Label("The other device is connected. Now open a room here.", systemImage: "checkmark.circle")
+                }
+                RowButton(title: "This one stays at my seat", symbol: "chair.lounge") {
+                    model.takeSeat()
+                    inviting = true
+                }
+                RowButton(title: "This one starts the test", symbol: "play.circle") { joining = true }
+            } header: {
+                Heading("Which one is this?")
             }
         }
     }
