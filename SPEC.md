@@ -84,6 +84,10 @@ A measurement is refused, with a reason, when: the speaker is too quiet for the 
 microphone overloads, the recording ends early, the speaker disconnected,
 or the phone's own speaker would play instead. It never falls back to the phone's speaker.
 
+iOS can take as long as it likes to turn on the microphone and speaker, such as while a call is
+using them. The app gives each step 5 seconds, then ends the test and says what to do. Stop works
+all that time, and nothing plays after it.
+
 The hiss repeats three times without a gap, and the repeats are compared. A change in overall
 loudness is left out, because it never matters. If the bass, mids or highs changed by 0.5 dB or
 more on average, the result is still given, marked "Less certain" with the reason, and the room
@@ -171,8 +175,10 @@ only network code is the connection to a second device (section 15).
 
 One device stays at the seat and the other starts the test. **(asked)**
 
+- **One device or two is the first choice on the main screen. (asked)** It starts at one device.
+  With two, each device says which one it is: "This one stays at my seat" shows a code, and "This
+  one starts the test" says how to scan it.
 - **The seat** plays and listens, exactly as it does alone, so the speaker stays connected to it.
-  "Start it from another device" on the measuring screen shows a code.
 - **The other device** scans the code with its Camera, or gets the link by AirDrop, and opens in
   this app. It shows what the seat shows. It can skip the sound check, start, stop, try again and
   pick a spot, and it lists every spot with its score. The seat can stay untouched until all are measured.
@@ -181,7 +187,8 @@ One device stays at the seat and the other starts the test. **(asked)**
 - **The one who starts a sound can always stop it.** When the seat hasn't heard from the other
   device for 4 seconds, a test that one started stops too. Locking or leaving the app counts.
 - Both need the same Wi-Fi. The connection is encrypted with a random key that only the code
-  holds. Closing the measuring screen ends it, and the next visit makes a new one.
+  holds. It lasts from room to room, until one device is picked again or the app closes, and the
+  next one gets a new key. A test can only be started while a spot's measuring screen is open.
 - The other device keeps nothing. Rooms and scores are saved at the seat.
 - Adding, naming and turning spots, the wait and the microphone are set at the seat.
 
@@ -205,6 +212,8 @@ Each claim below came before its code, with the test that would prove it wrong.
 | **H11** | A sound started from the other device never keeps playing when that device can no longer stop it. | On a Mac, over a real connection: a device that goes silent is still counted as there after 5 s. In the app: the test goes on after the other device leaves. | Letting the test finish, since it's short. Someone who finds the sound hard would then press Stop and hear it go on. |
 | **H12** | Nobody else on the Wi-Fi can start a sound or see the screen. | On a Mac: a device that knows the seat's name, with another key or none, gets a screen or gets a command through, or a code still works after the seat closes. | A short code to type. It can be guessed by trying them all, unless more code guards against that. |
 | **H13** | Messages over Wi-Fi don't disturb the sound over Bluetooth. | Real: the same spot, started from the seat and from the other device, scores more than 4 points apart or is marked "Less certain". | Apple's peer-to-peer Wi-Fi, which needs no network but makes the radio that Bluetooth shares switch channels. |
+| **H14** | The app never waits long for the phone's own sound system: Stop always works, and a test that can't start says so by itself. | Simulated: a sound call that never returns holds up Stop, runs past its limit, or starts a sound after Stop. In the app: the countdown's last second stays on the screen. Real: a test started during a phone or voice call freezes. | Asking iOS first whether another app uses the microphone. It can't tell for every app, and the next cause would freeze the app again. |
+| **H15** | Someone who has never connected two devices can do it from the main screen alone. | Real: they have to ask how, or give up. The first version failed this: its button was at the bottom of the measuring screen, and the first person to look for it didn't find it. | A question on every launch, before the main screen. It would be one more step for everyone with one device. |
 
 ## Later, not in the first version
 

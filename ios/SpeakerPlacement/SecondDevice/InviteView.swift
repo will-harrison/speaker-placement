@@ -37,18 +37,21 @@ struct InviteView: View {
                     Heading("Connect the other device")
                 } footer: {
                     Text(
-                        "Only a device with this code can connect. It stops working when you close the test."
+                        "Only a device with this code can connect. It works until you pick one device again or close the app."
                     )
                     .font(.words(.footnote))
                 }
             }
-            .screen("Another device")
+            .screen("At my seat")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() }.font(.words()) }
             }
         }
         .font(.words())
         .foregroundStyle(Theme.text)
+        // Locking would end the connection while the other device is being fetched.
+        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
     private var code: CGImage? {

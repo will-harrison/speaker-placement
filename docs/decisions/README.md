@@ -8,6 +8,32 @@ own `NNNN-title.md` in this folder, linked from its entry.
 This repo is public. Leave out names, contact details, device, team and key IDs, server
 names, quotes from chats and open security problems.
 
+### D14
+**One device or two is the first choice on the main screen** · 2027-01-01
+
+With two, each device says whether it stays at the seat or starts the test. The connection now
+belongs to the app, not to the measuring screen, and ends when one device is picked again.
+- **Why:** the button was at the bottom of the measuring screen, and nobody found it. The device that
+  starts the test had nothing in the app that said how to join.
+- **What it changes for safety:** a connected device stays connected between rooms. It still can't
+  start a sound unless a spot's measuring screen is open at the seat, and the countdown still comes first.
+- **Turned down:** a question on every launch, which is one more step for everyone with one device.
+  Scanning the code inside the app, which needs permission to use the camera. The Camera app does it without.
+
+### D13
+**The app never waits for the phone's sound system without a limit** · 2027-01-01
+
+A sound check froze on the last second of its countdown. Turning on the microphone and speaker ran
+on the same thread as the screen, with no time limit. Now it runs on its own, each step has 5
+seconds, and Stop doesn't wait for it.
+- **Why:** which call got stuck, and why, isn't proven. A call in another app may have held the
+  microphone. A limit on every step covers the causes nobody has thought of, and the message
+  names the step, so the next report says which one it was.
+- **What could go wrong, and what stops it:** a stuck start that gets through after Stop could
+  play by surprise. So a stopped test can't start anything, and a start that was already under way
+  is stopped the moment it gets through.
+- **Turned down:** one limit around the whole test. Stop would still have been frozen.
+
 ### D12
 **A second device is a remote control, joined by a code on the seat's screen** · 2026-12-25
 
